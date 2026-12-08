@@ -36,6 +36,9 @@ ALLOWED_DOMAINS=(
     # official docs the agent consults while working
     symfony.com
     docs.claude.com
+    postgresql.org
+    wiki.postgresql.org
+    doctrine-project.org
     # tcu
     tcuniversite.be
     # tennis

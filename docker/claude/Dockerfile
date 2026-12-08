@@ -24,9 +24,17 @@ RUN curl -sSLo /tmp/debsuryorg-archive-keyring.deb https://packages.sury.org/deb
  && rm -rf /var/lib/apt/lists/*
 RUN echo 'date.timezone=Europe/Brussels' >> /etc/php/8.5/cli/conf.d/99-tcu.ini \
  && echo 'memory_limit=1024M' >> /etc/php/8.5/cli/conf.d/99-tcu.ini
-# psql for direct DB inspection + tools for the egress firewall below
+# psql / pg_dump 18, from PostgreSQL's own repository: Bookworm ships 15, and pg_dump refuses
+# a server newer than itself. https://wiki.postgresql.org/wiki/Apt
+RUN install -d /usr/share/postgresql-common/pgdg \
+ && curl -fsSLo /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc \
+ && echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt bookworm-pgdg main" > /etc/apt/sources.list.d/pgdg.list \
+ && apt-get update \
+ && apt-get install -y --no-install-recommends postgresql-client-18 \
+ && rm -rf /var/lib/apt/lists/*
+# tools for the egress firewall below
 RUN apt-get update \
- && apt-get install -y --no-install-recommends postgresql-client iptables ipset dnsutils jq iproute2 sudo \
+ && apt-get install -y --no-install-recommends iptables ipset dnsutils jq iproute2 sudo \
  && rm -rf /var/lib/apt/lists/*
 # Egress allowlist firewall (see init-firewall.sh): applied at container start
 # by entrypoint.sh. Needs root + NET_ADMIN (granted in docker-compose.yaml);
