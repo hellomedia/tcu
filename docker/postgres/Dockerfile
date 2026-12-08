@@ -11,59 +11,16 @@ RUN apt-get update && \
     rm -rf /var/lib/apt/lists/*
 
 
-# # POSTGRES CONTAINER UPGRADE
-
-# # backup data
-# docker exec -t <container_name> pg_dumpall -c -U hellokot > backup.sql
-
-# # stop containers
-# docker compose stop
-
-# # remove container
-# docker rm tcu-database-1
-
-# # upgrade container to new version IN THIS FILE
-# FROM postgres:xx
-
-# # build 
-# docker compose build database
-
-# # Restart
-# docker compose up -d
+# Major version upgrade: follow recipes/postgres-18.md in the shared Claude folder (host ../claude-shared)
 
 
-# -------------------------
-
-# # Sometimes, the data volume is not compatible with the new postgres version
-# # In that case, we need to remove the data volume
-
-# # Remove db-data volume
-# docker volume ls
-
-# docker volume rm tcu_db-data
-
-# # if volume still attached to a container, need to first remove that container
-# docker ps -a
-# docker rm <container_id>
-
-# # Once the data volume is removed, build a new one
-# docker compose build database
-
-# docker-compose up -d
-
-# # Or restore data from backup.sql
-# cat backup.sql | docker exec -i <container_name> psql -U hellokot
-
-
-# ----------------------
-
-# Trouble shooting corrupted password for user hellokot
+# Trouble shooting corrupted password for user hellomedia
 
 # # Access the PostgreSQL container
-# docker exec -it <container_name> psql -U hellokot
+# docker exec -it <container_name> psql -U hellomedia
 
 # # Check if user exists
 # \du
 
-# # Change the password for user 'hellokot'
-# ALTER USER hellokot WITH PASSWORD '000000';
+# # Change the password for user 'hellomedia'
+# ALTER USER hellomedia WITH PASSWORD '000000';
