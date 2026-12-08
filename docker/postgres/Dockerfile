@@ -1,4 +1,4 @@
-FROM postgres:17
+FROM postgres:18
 
 RUN bash -c 'echo -e "C.UTF-8 UTF-8\nen_US.UTF-8 UTF-8\nfr_FR.UTF-8 UTF-8" > /etc/locale.gen' && \
     locale-gen
@@ -6,7 +6,7 @@ RUN bash -c 'echo -e "C.UTF-8 UTF-8\nen_US.UTF-8 UTF-8\nfr_FR.UTF-8 UTF-8" > /et
 
 # Install PostGIS for geolocation features
 RUN apt-get update && \
-    apt-get install -y postgis postgresql-17-postgis-3 && \
+    apt-get install -y postgis postgresql-18-postgis-3 && \
     apt-get clean && \
     rm -rf /var/lib/apt/lists/*
 

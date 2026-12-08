@@ -47,7 +47,7 @@ services:
     ports:
       - "127.0.0.1:5436:5432"
     volumes:
-      - "db-data:/var/lib/postgresql/data"
+      - "db-data-18:/var/lib/postgresql" # since 18, the image keeps its data in a 18/docker subfolder: https://github.com/docker-library/postgres/pull/1259
    
   pgadmin:
     image: dpage/pgadmin4
@@ -126,7 +126,7 @@ services:
 # important to add claude-config here, so the volume name is scoped to the project (tcu_claude-config)
 # which is key to having per-project memory in claude
 volumes:
-  db-data:
+  db-data-18:
   db-pgadmin:
   claude-config:
   #shared_certs:  # not neeeded since we use http internally between nginx and caddy
@@ -134,7 +134,7 @@ volumes:
 # NB: Named Volumes vs Bind Mounts
 # For Named Volumes, storage location is handled internally by docker.
 # For bind mounts (in volumes section of the services), storage location is defined in this file.
-# For example, we don't really care where db-data is stored, so it makes sense to let docker handle it internally.
+# For example, we don't really care where db-data-18 is stored, so it makes sense to let docker handle it internally.
 # For sharing the code living on the host with the php container, however, we want to specify the location, so we use a bind mount.
 
 ###> doctrine/doctrine-bundle ###
