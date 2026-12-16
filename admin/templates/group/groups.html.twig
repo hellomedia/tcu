@@ -94,6 +94,19 @@
             margin-top: 20px;
         }
         .matchs-section-title {
+            display: flex;
+            align-items: baseline;
+            gap: 6px;
+            cursor: pointer;
+            list-style: none; /* own chevron below */
+            &::-webkit-details-marker {
+                display: none;
+            }
+            &::before {
+                content: '▸';
+                display: inline-block;
+                transition: transform 0.15s;
+            }
             margin: 0;
             padding-bottom: 6px;
             border-bottom: 2px solid #d1d5db;
@@ -105,6 +118,15 @@
             .matchs-section-count {
                 font-weight: normal;
                 color: var(--text-muted);
+            }
+        }
+        .matchs-section[open] > .matchs-section-title::before {
+            transform: rotate(90deg);
+        }
+        /* phone: court of a scheduled match, "possibles" of the "peut-être" dates: not enough space */
+        @media (max-width: 767px) {
+            .hide-on-phone {
+                display: none;
             }
         }
         .matchs-section .match {
@@ -138,12 +160,6 @@
             .match-dates-maybe {
                 color: var(--text-muted);
                 font-weight: normal;
-            }
-            /* phone: "8 dates peut-être", not enough space for "possibles" */
-            @media (max-width: 767px) {
-                .match-dates-long {
-                    display: none;
-                }
             }
         }
         .match-score {

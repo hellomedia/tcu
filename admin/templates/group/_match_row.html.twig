@@ -15,7 +15,7 @@
             {# scheduled: date, then time and court; the menu (move, unschedule) only before the match is played #}
             <span class="booking-label">
                 <span>{{ match.slot.date }}</span>
-                <span>{{ match.slot.timeRange }} • {{ match.slot.court }}</span>
+                <span>{{ match.slot.timeRange }}<span class="hide-on-phone"> • {{ match.slot.court }}</span></span>
             </span>
             <div class="match-actions hk-dropdown-container" data-controller="dropdown">
                 <button type="button"
@@ -59,7 +59,7 @@
                     title="{{ possible }} date{{ possible > 1 ? 's' }} avec un terrain libre où tous les joueurs sont disponibles{% if maybe %}, {{ maybe }} de plus si des disponibilités non renseignées le permettent{% endif %}"
                 >
                     {%- if possible == 0 %}Aucune date possible{% elseif possible == 1 %}! 1 date possible{% else %}{{ possible }} dates possibles{% endif -%}
-                    {%- if maybe %} <span class="match-dates-maybe">{{ maybe }} date{{ maybe > 1 ? 's' }} peut-être<span class="match-dates-long"> possible{{ maybe > 1 ? 's' }}</span></span>{% endif -%}
+                    {%- if maybe %} <span class="match-dates-maybe">{{ maybe }} date{{ maybe > 1 ? 's' }} peut-être<span class="hide-on-phone"> possible{{ maybe > 1 ? 's' }}</span></span>{% endif -%}
                 </span>
             {% endif %}
             <a class="btn btn-default"

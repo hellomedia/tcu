@@ -37,12 +37,13 @@
         {% for key, label in {toSchedule: 'À programmer', scheduled: 'Programmés', played: 'Joués'} %}
             {% set section_matchs = sections[key] %}
             {% if section_matchs is not empty %}
-                <div class="matchs-section">
-                    <h6 class="matchs-section-title">{{ label }} <span class="matchs-section-count">{{ section_matchs|length }}</span></h6>
+                {# foldable, all folded by default: the summary card gives the counts #}
+                <details class="matchs-section">
+                    <summary class="matchs-section-title">{{ label }} <span class="matchs-section-count">{{ section_matchs|length }}</span></summary>
                     {% for match in section_matchs %}
                         {% include '@admin/group/_match_row.html.twig' with {match_priority: priority.matchs[match.id] ?? null} %}
                     {% endfor %}
-                </div>
+                </details>
             {% endif %}
         {% endfor %}
         {% if group.matchs is empty %}
