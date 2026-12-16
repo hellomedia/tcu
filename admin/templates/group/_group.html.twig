@@ -9,14 +9,7 @@
         {% endfor %}
     </div>
     <div class="matchs">
-        <h5>Matchs</h5>
-        {% include '@admin/group/_matchs_warnings.html.twig' %}
-        {% for load in priority.overloaded[group.id] ?? [] %}
-            <div class="group-warning">
-                <span>⚠</span>
-                <span>{{ load.player }} : {{ load.toSchedule }} match{{ load.toSchedule > 1 ? 's' }} à programmer, {% if load.missingAnswers %}disponibilités à compléter{% else %}{{ load.capacity == 0 ? 'aucun' : load.capacity ~ ' au plus' }} selon ses disponibilités{% endif %}</span>
-            </div>
-        {% endfor %}
+        {# <h5>Matchs</h5> #}
         {# to schedule (fewest possible dates first), scheduled, played (by date): SchedulingPriority.
            Without it (group redrawn after an action of its menu): same sections, in the poule's order #}
         {% set sections = priority.sections[group.id] ?? {
@@ -24,6 +17,23 @@
             scheduled: []|merge(group.matchs|filter(m => m.result is null and m.booking is not null)),
             played: []|merge(group.matchs|filter(m => m.result is not null)),
         } %}
+        {# counts at a glance, in the order of the sections #}
+        {% if group.matchs is not empty %}
+            <div class="matchs-summary">
+                {% for key, labels in {toSchedule: ['match à programmer', 'matchs à programmer'], scheduled: ['match programmé', 'matchs programmés'], played: ['match joué', 'matchs joués']} %}
+                    {% set count = sections[key]|length %}
+                    <span class="matchs-summary-count">{{ count }}</span>
+                    <span class="matchs-summary-label">{{ count > 1 ? labels[1] : labels[0] }}</span>
+                {% endfor %}
+            </div>
+        {% endif %}
+        {% include '@admin/group/_matchs_warnings.html.twig' %}
+        {% for load in priority.overloaded[group.id] ?? [] %}
+            <div class="group-warning">
+                <span>⚠</span>
+                <span>{{ load.player }} : {{ load.toSchedule }} match{{ load.toSchedule > 1 ? 's' }} à programmer, {% if load.missingAnswers %}disponibilités à compléter{% else %}{{ load.capacity == 0 ? 'aucun' : load.capacity ~ ' au plus' }} selon ses disponibilités{% endif %}</span>
+            </div>
+        {% endfor %}
         {% for key, label in {toSchedule: 'À programmer', scheduled: 'Programmés', played: 'Joués'} %}
             {% set section_matchs = sections[key] %}
             {% if section_matchs is not empty %}

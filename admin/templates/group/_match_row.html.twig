@@ -11,11 +11,12 @@
         {% if match.result is not null %}
             {# played: the score (side A first, as in the label), the slot on hover #}
             <span class="match-score" title="{{ match.booking ?? '' }}">{% for set in match.result.sets %}{{ set[0] }}/{{ set[1] }}{{ not loop.last ? ' ' }}{% endfor %}</span>
-        {% endif %}
-        {% if match.booking is not null %}
-            {% if match.result is null %}
-                <span class="booking-label">{{ match.booking }}</span>
-            {% endif %}
+        {% elseif match.booking is not null %}
+            {# scheduled: date, then time and court; the menu (move, unschedule) only before the match is played #}
+            <span class="booking-label">
+                <span>{{ match.slot.date }}</span>
+                <span>{{ match.slot.timeRange }} • {{ match.slot.court }}</span>
+            </span>
             <div class="match-actions hk-dropdown-container" data-controller="dropdown">
                 <button type="button"
                     class="hk-dropdown-button"
@@ -49,7 +50,7 @@
                     </div>
                 </div>
             </div>
-        {% elseif match.result is null %}
+        {% else %}
             {% set match_priority = match_priority ?? null %}
             {% if match_priority %}
                 {% set possible = match_priority.possible %}
@@ -58,7 +59,7 @@
                     title="{{ possible }} date{{ possible > 1 ? 's' }} avec un terrain libre où tous les joueurs sont disponibles{% if maybe %}, {{ maybe }} de plus si des disponibilités non renseignées le permettent{% endif %}"
                 >
                     {%- if possible == 0 %}Aucune date possible{% elseif possible == 1 %}! 1 date possible{% else %}{{ possible }} dates possibles{% endif -%}
-                    {%- if maybe %} <span class="match-dates-maybe">{{ maybe }} date{{ maybe > 1 ? 's' }} peut-être possible{{ maybe > 1 ? 's' }}</span>{% endif -%}
+                    {%- if maybe %} <span class="match-dates-maybe">{{ maybe }} date{{ maybe > 1 ? 's' }} peut-être<span class="match-dates-long"> possible{{ maybe > 1 ? 's' }}</span></span>{% endif -%}
                 </span>
             {% endif %}
             <a class="btn btn-default"

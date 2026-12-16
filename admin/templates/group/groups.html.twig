@@ -63,6 +63,32 @@
             gap: 30px;
             min-height: 32px;
         }
+        /* summary card: one line per section, big number then label */
+        .matchs-summary {
+            display: grid;
+            width: 100%;
+            grid-template-columns: auto 1fr;
+            align-items: baseline;
+            column-gap: 10px;
+            row-gap: 2px;
+            align-self: flex-start;
+            padding: 10px 16px;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            background: #f8f9fb;
+            .matchs-summary-count {
+                justify-self: end;
+                font-size: 1.6rem;
+                font-weight: 600;
+                line-height: 1.15;
+                font-variant-numeric: tabular-nums;
+                color: #1f2937;
+            }
+            .matchs-summary-label {
+                font-size: 1rem;
+                color: #4b5563;
+            }
+        }
         /* one block per section (à programmer, programmés, joués): title over a line, one match per row */
         .matchs-section {
             margin-top: 20px;
@@ -113,9 +139,22 @@
                 color: var(--text-muted);
                 font-weight: normal;
             }
+            /* phone: "8 dates peut-être", not enough space for "possibles" */
+            @media (max-width: 767px) {
+                .match-dates-long {
+                    display: none;
+                }
+            }
         }
         .match-score {
             font-variant-numeric: tabular-nums;
+        }
+        /* date, then time and court */
+        .booking-label {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            line-height: 1.25;
         }
         .booking {
             display: flex;
