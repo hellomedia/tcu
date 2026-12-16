@@ -76,6 +76,25 @@
             border: 1px solid #e5e7eb;
             border-radius: 6px;
             background: #f8f9fb;
+            /* one line = count + label, on the card's two columns */
+            .matchs-summary-line {
+                display: grid;
+                grid-column: 1 / -1;
+                grid-template-columns: subgrid;
+                align-items: baseline;
+                padding: 0;
+                border: 0;
+                background: none;
+                font: inherit;
+                text-align: left;
+                color: inherit;
+            }
+            button.matchs-summary-line {
+                cursor: pointer;
+                &:hover .matchs-summary-label {
+                    text-decoration: underline;
+                }
+            }
             .matchs-summary-count {
                 justify-self: end;
                 font-size: 1.6rem;

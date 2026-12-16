@@ -8,7 +8,7 @@
             <div class="player">{{ loop.index }}. {{ player.nameWithRanking(group.season) }}</div>
         {% endfor %}
     </div>
-    <div class="matchs">
+    <div class="matchs" data-controller="matchs-sections">
         {# <h5>Matchs</h5> #}
         {# to schedule (fewest possible dates first), scheduled, played (by date), cancelled: SchedulingPriority.
            Without it (group redrawn after an action of its menu): same sections, in the poule's order #}
@@ -18,15 +18,22 @@
             played: []|merge(group.matchs|filter(m => m.result is not null)),
             cancelled: []|merge(group.matchs|filter(m => m.result is null and m.cancelled)),
         } %}
-        {# counts at a glance, in the order of the sections #}
+        {# counts at a glance, in the order of the sections; a line opens its section (matchs_sections_controller.js) #}
         {% if group.matchs is not empty %}
             <div class="matchs-summary">
                 {% for key, labels in {toSchedule: ['match à programmer', 'matchs à programmer'], scheduled: ['match programmé', 'matchs programmés'], played: ['match joué', 'matchs joués'], cancelled: ['match annulé', 'matchs annulés']} %}
                     {% set count = sections[key]|length %}
-                    {# cancelled: only when there are some #}
-                    {% if key != 'cancelled' or count > 0 %}
-                        <span class="matchs-summary-count">{{ count }}</span>
-                        <span class="matchs-summary-label">{{ count > 1 ? labels[1] : labels[0] }}</span>
+                    {# a line per section (cancelled: only when there are some); a line with 0 opens nothing #}
+                    {% if count > 0 %}
+                        <button type="button" class="matchs-summary-line" data-action="matchs-sections#open" data-section="{{ key }}">
+                            <span class="matchs-summary-count">{{ count }}</span>
+                            <span class="matchs-summary-label">{{ count > 1 ? labels[1] : labels[0] }}</span>
+                        </button>
+                    {% elseif key != 'cancelled' %}
+                        <div class="matchs-summary-line">
+                            <span class="matchs-summary-count">{{ count }}</span>
+                            <span class="matchs-summary-label">{{ labels[0] }}</span>
+                        </div>
                     {% endif %}
                 {% endfor %}
             </div>
@@ -42,7 +49,7 @@
             {% set section_matchs = sections[key] %}
             {% if section_matchs is not empty %}
                 {# foldable, all folded by default: the summary card gives the counts #}
-                <details class="matchs-section">
+                <details class="matchs-section" data-matchs-sections-target="section" data-section="{{ key }}">
                     <summary class="matchs-section-title">{{ label }} <span class="matchs-section-count">{{ section_matchs|length }}</span></summary>
                     {% for match in section_matchs %}
                         {% include '@admin/group/_match_row.html.twig' with {match_priority: priority.matchs[match.id] ?? null} %}
