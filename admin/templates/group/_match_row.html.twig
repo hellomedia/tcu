@@ -1,8 +1,11 @@
 {# One match of a group on the "Planning des poules" page; replaced by turbo streams after (un)scheduling
    vars: match, match_priority (optional): dates left to schedule it, SchedulingPriority (not in the turbo streams) #}
 <div class="match {{ match.result ? 'played' : (match.booking ? 'scheduled' : 'unscheduled') }}" id="match-{{ match.id }}">
+    {# one line per side, side A first (as the score) #}
     <div class="match-label">
-        {{ match }}
+        {% for side in [enum('App\\Enum\\Side').A, enum('App\\Enum\\Side').B] %}
+            <div>{{ match.playersForSide(side)|join(' / ') }}</div>
+        {% endfor %}
     </div>
     <div class="booking">
         {% if match.result is not null %}
@@ -54,8 +57,8 @@
                 <span class="match-dates {{ possible == 0 ? 'none' : (possible == 1 ? 'one') }}"
                     title="{{ possible }} date{{ possible > 1 ? 's' }} avec un terrain libre où tous les joueurs sont disponibles{% if maybe %}, {{ maybe }} de plus si des disponibilités non renseignées le permettent{% endif %}"
                 >
-                    {%- if possible == 0 %}✕ aucune date possible{% elseif possible == 1 %}! 1 date possible{% else %}{{ possible }} dates possibles{% endif -%}
-                    {%- if maybe %} <span class="match-dates-maybe">+ {{ maybe }} date{{ maybe > 1 ? 's' }} peut-être possible{{ maybe > 1 ? 's' }}</span>{% endif -%}
+                    {%- if possible == 0 %}Aucune date possible{% elseif possible == 1 %}! 1 date possible{% else %}{{ possible }} dates possibles{% endif -%}
+                    {%- if maybe %} <span class="match-dates-maybe">{{ maybe }} date{{ maybe > 1 ? 's' }} peut-être possible{{ maybe > 1 ? 's' }}</span>{% endif -%}
                 </span>
             {% endif %}
             <a class="btn btn-default"

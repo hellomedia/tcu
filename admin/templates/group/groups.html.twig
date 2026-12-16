@@ -26,7 +26,6 @@
         .matchs {
             display: flex;
             flex-direction: column;
-            gap: 10px;
         }
         .group-warning {
             display: flex;
@@ -64,8 +63,14 @@
             gap: 30px;
             min-height: 32px;
         }
+        /* one block per section (à programmer, programmés, joués): title over a line, one match per row */
         .matchs-section {
-            margin: 10px 0 0;
+            margin-top: 20px;
+        }
+        .matchs-section-title {
+            margin: 0;
+            padding-bottom: 6px;
+            border-bottom: 2px solid #d1d5db;
             font-size: 0.875rem;
             font-weight: 600;
             text-transform: uppercase;
@@ -76,8 +81,24 @@
                 color: var(--text-muted);
             }
         }
-        /* dates left to schedule a match: colour and symbol (✕ none, ! one), see SchedulingPriority */
+        .matchs-section .match {
+            padding: 8px 6px;
+            border-bottom: 1px solid #eceef1;
+            &:last-child {
+                border-bottom: none;
+            }
+            /* follow the row from the players to the actions */
+            &:hover {
+                background: #f8f9fb;
+            }
+        }
+        /* dates left to schedule a match: red "Aucune date possible", amber "! 1 date possible" (wording for the colour blind planner), see SchedulingPriority */
         .match-dates {
+            /* two lines: possible dates, then "peut-être" dates */
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            line-height: 1.25;
             font-size: 0.85rem;
             color: var(--text-muted);
             &.one {
@@ -129,10 +150,9 @@
             display: grid;
             gap: 30px;
         }
-        @media (min-width: 768px) {
-            .groups {
-                grid-template-columns: 1fr 1fr;
-            }
+        .groups {
+            /* as many columns as fit, each at least 480px wide (one column on a narrow screen) */
+            grid-template-columns: repeat(auto-fill, minmax(min(100%, 480px), 1fr));
         }
     </style>
 {% endblock %}
