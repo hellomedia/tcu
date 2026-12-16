@@ -466,7 +466,7 @@
                     <div class="group-legend">
                         <span class="toolbar-label">Poules :</span>
                         {% for group in groups %}
-                            {% set remaining = group.matchs|filter(m => not m.scheduled)|length %}
+                            {% set remaining = group.matchs|filter(m => m.toSchedule)|length %}
                             <button type="button"
                                 class="group-legend-item"
                                 style="--group-color: {{ group_color(group) }}"

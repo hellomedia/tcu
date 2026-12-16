@@ -69,7 +69,7 @@ final class SlotBookingForm extends AbstractType
             ],
             // ChoiceExtraExtension
             'choice_extra' => function (Group $group): array {
-                $toPlan = $group->getMatchs()->filter(fn (InterfacMatch $match) => !$match->isScheduled())->count();
+                $toPlan = $group->getMatchs()->filter(fn (InterfacMatch $match) => $match->isToSchedule())->count();
 
                 return [
                     'toPlan' => $toPlan,
@@ -167,7 +167,7 @@ final class SlotBookingForm extends AbstractType
             'dispos' => $player->getAvailabilities($season) ?? '',
             'dates' => $dates,
             'scheduledCount' => \count($dates),
-            'totalCount' => $player->getMatchs($season)->count(),
+            'totalCount' => $player->getMatchs($season)->filter(fn (InterfacMatch $match) => !$match->isCancelled())->count(),
             'sameDay' => $sameDay,
             'overlap' => $overlap,
         ];

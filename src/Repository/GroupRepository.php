@@ -170,6 +170,7 @@ class GroupRepository extends ServiceEntityRepository
             // because single-valued association path expression to an inverse side is not supported in DQL queries
             ->leftJoin('m.booking', 'b')->addSelect('b')
             ->andWhere('b.id IS NULL')
+            ->andWhere('m.cancelled = false')
             ->addOrderBy('g.displayOrder', 'ASC')
             ->addOrderBy('g.name', 'ASC')
         ;

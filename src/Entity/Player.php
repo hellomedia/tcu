@@ -349,7 +349,7 @@ class Player implements EntityInterface
     public function getNonScheduledMatchs(?Season $season = null): Collection
     {
         return $this->getMatchs($season)->filter(function (InterfacMatch $match) {
-            return $match->isScheduled() == false;
+            return $match->isToSchedule();
         });
     }
 

@@ -50,6 +50,7 @@ class InterfacMatchRepository extends ServiceEntityRepository
         return $this->createQueryBuilder('m')
             ->leftJoin('m.booking', 'b')->addSelect('b')
             ->andWhere('b.id IS NULL')
+            ->andWhere('m.cancelled = false')
             ->andWhere('m.group = :group')
             ->setParameter('group', $group)
             // Add joins and selects to avoid extra queries
@@ -100,6 +101,7 @@ class InterfacMatchRepository extends ServiceEntityRepository
         $qb = $this->createQueryBuilder('m')
             ->leftJoin('m.booking', 'b')->addSelect('b')
             ->andWhere('b.id IS NULL')
+            ->andWhere('m.cancelled = false')
             ->join('m.participants', 'part')->addSelect('part')
             ->join('part.player', 'player')->addSelect('player')
             ->join('player.user', 'u')->addSelect('u')

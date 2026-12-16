@@ -43,7 +43,7 @@
             <div class="player-infos">
                 <div class="player-name">
                     {{ player }}
-                    <span class="count" title="matchs programmés / matchs de la saison">{{ player.scheduledMatchs(season)|length }}/{{ player.matchs(season)|length }}</span>
+                    <span class="count" title="matchs programmés / matchs de la saison">{{ player.scheduledMatchs(season)|length }}/{{ player.matchs(season)|filter(m => not m.cancelled)|length }}</span>
                 </div>
                 <div class="player-line">
                     {% set registration = player.registration(season) %}

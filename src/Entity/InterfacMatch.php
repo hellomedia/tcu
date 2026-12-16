@@ -41,6 +41,13 @@ class InterfacMatch implements EntityInterface
     #[ORM\OneToOne(mappedBy: 'match', cascade: ['persist', 'remove'])]
     private ?MatchResult $result = null;
 
+    /**
+     * Will not be played (e.g. a player left the club): kept so that the round-robin does not recreate it,
+     * no points, not in the matchs to schedule. Only a match without booking nor result is cancelled.
+     */
+    #[ORM\Column(options: ['default' => false])]
+    private bool $cancelled = false;
+
     public function __construct()
     {
         $this->participants = new ArrayCollection();
@@ -120,6 +127,26 @@ class InterfacMatch implements EntityInterface
     public function isScheduled(): bool
     {
         return $this->booking != null;
+    }
+
+    /**
+     * Still to schedule: no booking, not cancelled
+     */
+    public function isToSchedule(): bool
+    {
+        return $this->booking === null && !$this->cancelled;
+    }
+
+    public function isCancelled(): bool
+    {
+        return $this->cancelled;
+    }
+
+    public function setCancelled(bool $cancelled): static
+    {
+        $this->cancelled = $cancelled;
+
+        return $this;
     }
 
     public function isUpcoming(): bool

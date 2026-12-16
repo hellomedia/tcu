@@ -5,11 +5,14 @@ namespace Admin\Controller\Planning;
 use Admin\Factory\MatchFactory;
 use App\Controller\BaseController;
 use App\Entity\Group;
+use App\Entity\InterfacMatch;
 use App\Repository\GroupRepository;
 use App\Service\SchedulingPriority;
 use App\Service\SeasonContext;
+use Doctrine\ORM\EntityManagerInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminRoute;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
 
@@ -68,6 +71,50 @@ class GroupController extends BaseController
         return $this->render('@admin/group/updated_success.html.twig', [
             'group' => $group,
             'feedback' => $created > 0 ? sprintf('%d match%s ajouté%s', $created, $created > 1 ? 's' : '', $created > 1 ? 's' : '') : 'Aucun match manquant',
+        ]);
+    }
+
+    /**
+     * Cancel a match still to schedule: it will not be played (no points), and stays so that the round-robin
+     * does not recreate it
+     */
+    #[IsCsrfTokenValid('cancel-match', tokenKey: 'token')]
+    #[Route('/planning/match/{id:match}/cancel', name: 'admin_planning_match_cancel', methods: ['POST'])]
+    public function cancelMatch(InterfacMatch $match, EntityManagerInterface $entityManager, GroupRepository $repository, SchedulingPriority $schedulingPriority): Response
+    {
+        if (!$match->isToSchedule() || $match->getResult() !== null) {
+            throw new BadRequestHttpException('Seul un match à programmer peut être annulé');
+        }
+
+        $match->setCancelled(true);
+        $entityManager->flush();
+
+        return $this->renderGroupUpdated($match->getGroup(), 'Match annulé', $repository, $schedulingPriority);
+    }
+
+    #[IsCsrfTokenValid('restore-match', tokenKey: 'token')]
+    #[Route('/planning/match/{id:match}/restore', name: 'admin_planning_match_restore', methods: ['POST'])]
+    public function restoreMatch(InterfacMatch $match, EntityManagerInterface $entityManager, GroupRepository $repository, SchedulingPriority $schedulingPriority): Response
+    {
+        $match->setCancelled(false);
+        $entityManager->flush();
+
+        return $this->renderGroupUpdated($match->getGroup(), 'Match rétabli', $repository, $schedulingPriority);
+    }
+
+    /**
+     * The poule redrawn with its priorities (computed over the season: players' bookings in other poules count)
+     */
+    private function renderGroupUpdated(Group $group, string $feedback, GroupRepository $repository, SchedulingPriority $schedulingPriority): Response
+    {
+        $season = $group->getSeason();
+        $groups = $repository->findBySeason($season);
+        $repository->loadMatchs($groups);
+
+        return $this->render('@admin/group/updated_success.html.twig', [
+            'group' => $group,
+            'feedback' => $feedback,
+            'priority' => $season !== null ? $schedulingPriority->forGroups($season, $groups) : null,
         ]);
     }
 

@@ -147,8 +147,8 @@ class PlayerRepository extends ServiceEntityRepository
                 "COALESCE(SUM(CASE WHEN mp.side = 'A' THEN r.pointsA WHEN mp.side = 'B' THEN r.pointsB ELSE 0 END), 0) AS points",
                 // number of matches played = number of matches where a result exists
                 'COALESCE(COUNT(r.id), 0) AS matchsPlayed',
-                // matchs of the group still without result, scheduled or not
-                'COUNT(m.id) - COUNT(r.id) AS matchsRemaining',
+                // matchs of the group still without result, scheduled or not (cancelled ones will not be played)
+                'SUM(CASE WHEN m.id IS NOT NULL AND r.id IS NULL AND m.cancelled = false THEN 1 ELSE 0 END) AS matchsRemaining',
                 // classement du joueur pour la saison de la poule (sans classement => à la fin)
                 'COALESCE(MAX(ps.rankingOrder), -1) AS HIDDEN rankingOrder',
             ])

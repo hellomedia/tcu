@@ -193,7 +193,7 @@ class SlotController extends BaseController
             return null;
         }
 
-        $hasMatchToPlan = $group->getMatchs()->exists(fn ($key, InterfacMatch $match) => !$match->isScheduled());
+        $hasMatchToPlan = $group->getMatchs()->exists(fn ($key, InterfacMatch $match) => $match->isToSchedule());
 
         return $hasMatchToPlan ? $group : null;
     }

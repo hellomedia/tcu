@@ -10,20 +10,24 @@
     </div>
     <div class="matchs">
         {# <h5>Matchs</h5> #}
-        {# to schedule (fewest possible dates first), scheduled, played (by date): SchedulingPriority.
+        {# to schedule (fewest possible dates first), scheduled, played (by date), cancelled: SchedulingPriority.
            Without it (group redrawn after an action of its menu): same sections, in the poule's order #}
         {% set sections = priority.sections[group.id] ?? {
-            toSchedule: []|merge(group.matchs|filter(m => m.result is null and m.booking is null)),
-            scheduled: []|merge(group.matchs|filter(m => m.result is null and m.booking is not null)),
+            toSchedule: []|merge(group.matchs|filter(m => m.result is null and m.toSchedule)),
+            scheduled: []|merge(group.matchs|filter(m => m.result is null and not m.cancelled and m.booking is not null)),
             played: []|merge(group.matchs|filter(m => m.result is not null)),
+            cancelled: []|merge(group.matchs|filter(m => m.result is null and m.cancelled)),
         } %}
         {# counts at a glance, in the order of the sections #}
         {% if group.matchs is not empty %}
             <div class="matchs-summary">
-                {% for key, labels in {toSchedule: ['match à programmer', 'matchs à programmer'], scheduled: ['match programmé', 'matchs programmés'], played: ['match joué', 'matchs joués']} %}
+                {% for key, labels in {toSchedule: ['match à programmer', 'matchs à programmer'], scheduled: ['match programmé', 'matchs programmés'], played: ['match joué', 'matchs joués'], cancelled: ['match annulé', 'matchs annulés']} %}
                     {% set count = sections[key]|length %}
-                    <span class="matchs-summary-count">{{ count }}</span>
-                    <span class="matchs-summary-label">{{ count > 1 ? labels[1] : labels[0] }}</span>
+                    {# cancelled: only when there are some #}
+                    {% if key != 'cancelled' or count > 0 %}
+                        <span class="matchs-summary-count">{{ count }}</span>
+                        <span class="matchs-summary-label">{{ count > 1 ? labels[1] : labels[0] }}</span>
+                    {% endif %}
                 {% endfor %}
             </div>
         {% endif %}
@@ -34,7 +38,7 @@
                 <span>{{ load.player }} : {{ load.toSchedule }} match{{ load.toSchedule > 1 ? 's' }} à programmer, {% if load.missingAnswers %}disponibilités à compléter{% else %}{{ load.capacity == 0 ? 'aucun' : load.capacity ~ ' au plus' }} selon ses disponibilités{% endif %}</span>
             </div>
         {% endfor %}
-        {% for key, label in {toSchedule: 'À programmer', scheduled: 'Programmés', played: 'Joués'} %}
+        {% for key, label in {toSchedule: 'À programmer', scheduled: 'Programmés', played: 'Joués', cancelled: 'Annulés'} %}
             {% set section_matchs = sections[key] %}
             {% if section_matchs is not empty %}
                 {# foldable, all folded by default: the summary card gives the counts #}

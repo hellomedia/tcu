@@ -34,7 +34,7 @@ class SchedulingPriority
      *
      * @return array{
      *     matchs: array<int, array{possible: int, maybe: int}>,
-     *     sections: array<int, array{toSchedule: list<InterfacMatch>, scheduled: list<InterfacMatch>, played: list<InterfacMatch>}>,
+     *     sections: array<int, array{toSchedule: list<InterfacMatch>, scheduled: list<InterfacMatch>, played: list<InterfacMatch>, cancelled: list<InterfacMatch>}>,
      *     overloaded: array<int, list<array{player: Player, toSchedule: int, capacity: int, missingAnswers: bool}>>
      * } matchs: by match id (matchs to schedule only); sections, overloaded: by poule id.
      *   sections: matchs to schedule, fewest possible dates first; scheduled and played matchs by date
@@ -50,12 +50,14 @@ class SchedulingPriority
         $result = ['matchs' => [], 'sections' => [], 'overloaded' => []];
 
         foreach ($groups as $group) {
-            $toSchedule = $scheduled = $played = [];
+            $toSchedule = $scheduled = $played = $cancelled = [];
             $playerLoads = [];
 
             foreach ($group->getMatchs() as $match) {
                 if ($match->getResult() !== null) {
                     $played[] = $match;
+                } elseif ($match->isCancelled()) {
+                    $cancelled[] = $match;
                 } elseif ($match->getBooking() !== null) {
                     $scheduled[] = $match;
                 } else {
@@ -75,7 +77,7 @@ class SchedulingPriority
             usort($scheduled, self::byDate(...));
             usort($played, self::byDate(...));
 
-            $result['sections'][(int) $group->getId()] = ['toSchedule' => $toSchedule, 'scheduled' => $scheduled, 'played' => $played];
+            $result['sections'][(int) $group->getId()] = ['toSchedule' => $toSchedule, 'scheduled' => $scheduled, 'played' => $played, 'cancelled' => $cancelled];
 
             $overloaded = [];
             foreach ($playerLoads as $load) {

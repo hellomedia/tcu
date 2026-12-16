@@ -1,6 +1,6 @@
 {# One match of a group on the "Planning des poules" page; replaced by turbo streams after (un)scheduling
    vars: match, match_priority (optional): dates left to schedule it, SchedulingPriority (not in the turbo streams) #}
-<div class="match {{ match.result ? 'played' : (match.booking ? 'scheduled' : 'unscheduled') }}" id="match-{{ match.id }}">
+<div class="match {{ match.result ? 'played' : (match.cancelled ? 'cancelled' : (match.booking ? 'scheduled' : 'unscheduled')) }}" id="match-{{ match.id }}">
     {# one line per side, side A first (as the score) #}
     <div class="match-label">
         {% for side in [enum('App\\Enum\\Side').A, enum('App\\Enum\\Side').B] %}
@@ -11,6 +11,20 @@
         {% if match.result is not null %}
             {# played: the score (side A first, as in the label), the slot on hover #}
             <span class="match-score" title="{{ match.booking ?? '' }}">{% for set in match.result.sets %}{{ set[0] }}/{{ set[1] }}{{ not loop.last ? ' ' }}{% endfor %}</span>
+        {% elseif match.cancelled %}
+            {# will not be played: no points; restore if cancelled by mistake #}
+            <span class="match-cancelled">Annulé</span>
+            <button type="button"
+                class="btn btn-default"
+                formaction="{{ path('admin_planning_match_restore', {'id': match.id}) }}"
+                data-action="modal-confirm#open"
+                data-title="Rétablir le match"
+                data-html="<p>Le match <b>{{ match }}</b> sera de nouveau à programmer.</p>"
+                data-button-label="Rétablir le match"
+                data-csrf="{{ csrf_token('restore-match') }}"
+            >
+                Rétablir
+            </button>
         {% elseif match.booking is not null %}
             {# scheduled: date, then time and court; the menu (move, unschedule) only before the match is played #}
             <span class="booking-label">
@@ -68,6 +82,33 @@
             >
                 Programmer
             </a>
+            {# cancel: only here, before any booking ("Déprogrammer" first for a scheduled match) #}
+            <div class="match-actions hk-dropdown-container" data-controller="dropdown">
+                <button type="button"
+                    class="hk-dropdown-button"
+                    data-action="dropdown#toggle"
+                    title="Autres actions"
+                >
+                    <twig:ux:icon name="dots"/>
+                </button>
+                <div data-dropdown-target="menu" class="hk-dropdown-menu">
+                    <div class="hk-dropdown-inner">
+                        <button type="button"
+                            class="hk-dropdown-link"
+                            formaction="{{ path('admin_planning_match_cancel', {'id': match.id}) }}"
+                            data-action="modal-confirm#open"
+                            data-title="Annuler le match"
+                            data-html="<p>Le match <b>{{ match }}</b> ne sera pas joué : il ne rapporte aucun point et n'est plus à programmer.<br>Il reste visible dans « Annulés », d'où il peut être rétabli.</p>"
+                            data-button-label="Annuler le match"
+                            data-variant="warning"
+                            data-csrf="{{ csrf_token('cancel-match') }}"
+                        >
+                            <twig:ux:icon name="delete" />
+                            Annuler le match
+                        </button>
+                    </div>
+                </div>
+            </div>
         {% endif %}
     </div>
 </div>
