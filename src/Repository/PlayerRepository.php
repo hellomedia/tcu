@@ -129,7 +129,7 @@ class PlayerRepository extends ServiceEntityRepository
      *
      * @param Group[] $groups
      *
-     * @return array<int, list<array{player: Player, points: float, matchsPlayed: int}>> lignes de groupStandings(), par id de poule
+     * @return array<int, list<array{player: Player, points: float, matchsPlayed: int, matchsRemaining: int}>> lignes de groupStandings(), par id de poule
      */
     public function groupsStandings(array $groups): array
     {
@@ -147,6 +147,8 @@ class PlayerRepository extends ServiceEntityRepository
                 "COALESCE(SUM(CASE WHEN mp.side = 'A' THEN r.pointsA WHEN mp.side = 'B' THEN r.pointsB ELSE 0 END), 0) AS points",
                 // number of matches played = number of matches where a result exists
                 'COALESCE(COUNT(r.id), 0) AS matchsPlayed',
+                // matchs of the group still without result, scheduled or not
+                'COUNT(m.id) - COUNT(r.id) AS matchsRemaining',
                 // classement du joueur pour la saison de la poule (sans classement => à la fin)
                 'COALESCE(MAX(ps.rankingOrder), -1) AS HIDDEN rankingOrder',
             ])
@@ -190,6 +192,7 @@ class PlayerRepository extends ServiceEntityRepository
                 'player' => $players[$row['playerId']],
                 'points' => (float) $row['points'],
                 'matchsPlayed' => (int) $row['matchsPlayed'],
+                'matchsRemaining' => (int) $row['matchsRemaining'],
             ];
         }
 

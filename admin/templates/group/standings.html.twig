@@ -11,7 +11,7 @@
             th, td {
                 padding: 6px 4px;
             }
-            .short {
+            .long {
                 display: none;
             }
             .rank {
@@ -21,6 +21,7 @@
             th,
             .ranking,
             .matchs-played,
+            .matchs-remaining,
             .sets,
             .games,
             .points {
@@ -49,6 +50,7 @@
                 </div>
                 {% include 'interfacs/group/_standings.html.twig' with {
                     standings: standings[group.id] ?? [],
+                    details: true,
                     sets_and_games: setsAndGames[group.id] ?? [],
                     me: null,
                 } %}
