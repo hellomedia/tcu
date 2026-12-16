@@ -6,6 +6,7 @@ use App\Entity\Player;
 use App\Entity\User;
 use App\Enum\AccountLanguage;
 use App\Repository\UserRepository;
+use LogicException;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 /**
@@ -51,7 +52,7 @@ class PlayerAccountManager
 
         if ($user !== null && $user->getPlayer() !== null) {
             // AvailableAccountEmail l'a refusé avant l'enregistrement
-            throw new \LogicException(sprintf('L\'email %s est celui du compte d\'un autre joueur.', $email));
+            throw new LogicException(sprintf('L\'email %s est celui du compte d\'un autre joueur.', $email));
         }
 
         if ($user === null) {

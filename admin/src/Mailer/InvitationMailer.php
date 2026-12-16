@@ -5,6 +5,7 @@ namespace Admin\Mailer;
 use App\Entity\Season;
 use App\Entity\User;
 use App\Mailer\BaseMailer;
+use DateTimeImmutable;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 
 /**
@@ -52,6 +53,6 @@ class InvitationMailer extends BaseMailer
 
         $this->send($email);
 
-        $user->setInvitedAt(new \DateTimeImmutable());
+        $user->setInvitedAt(new DateTimeImmutable());
     }
 }

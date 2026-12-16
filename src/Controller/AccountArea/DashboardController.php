@@ -10,6 +10,7 @@ use App\Repository\PlayerRepository;
 use App\Repository\PracticeRepository;
 use App\Service\AvailabilityGrid;
 use App\Service\SeasonContext;
+use DateTimeImmutable;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
@@ -67,7 +68,7 @@ class DashboardController extends BaseController
         $days = [];
         foreach ($agenda as $ymd => $items) {
             usort($items, fn (array $a, array $b) => $a['time'] <=> $b['time']);
-            $days[] = ['label' => Date::formatDay(new \DateTimeImmutable($ymd)), 'items' => $items];
+            $days[] = ['label' => Date::formatDay(new DateTimeImmutable($ymd)), 'items' => $items];
         }
 
         return $this->render('account_area/dashboard/dashboard.html.twig', [

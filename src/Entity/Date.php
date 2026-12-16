@@ -5,10 +5,13 @@ namespace App\Entity;
 use App\Entity\Interface\EntityInterface;
 use App\Helper\DateHelper;
 use App\Repository\DateRepository;
+use DateTimeImmutable;
+use DateTimeInterface;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use IntlDateFormatter;
 
 /**
  * Could do without, but it seems a bit cleaner..
@@ -24,7 +27,7 @@ class Date implements EntityInterface
     private ?int $id = null;
 
     #[ORM\Column(type: Types::DATE_IMMUTABLE)]
-    private ?\DateTimeImmutable $date = null;
+    private ?DateTimeImmutable $date = null;
 
     /**
      * @var Collection<int, Slot>
@@ -50,9 +53,9 @@ class Date implements EntityInterface
     /**
      * "Samedi 14/11/26" : same format for a Date entity and for a stored day (ParticipantConfirmationInfo::notifiedOn)
      */
-    public static function formatDay(\DateTimeInterface $day): string
+    public static function formatDay(DateTimeInterface $day): string
     {
-        $fmt = new \IntlDateFormatter(
+        $fmt = new IntlDateFormatter(
             locale: 'fr-FR',
             pattern: 'EEEE dd/MM/YY'
         );
@@ -65,12 +68,12 @@ class Date implements EntityInterface
         return $this->id;
     }
 
-    public function getDate(): ?\DateTimeImmutable
+    public function getDate(): ?DateTimeImmutable
     {
         return $this->date;
     }
 
-    public function setDate(\DateTimeImmutable $date): static
+    public function setDate(DateTimeImmutable $date): static
     {
         $this->date = $date;
 

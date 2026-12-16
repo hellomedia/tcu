@@ -3,6 +3,7 @@
 namespace App\Entity;
 
 use App\Repository\ParticipantConfirmationInfoRepository;
+use DateTimeImmutable;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
@@ -26,13 +27,13 @@ class ParticipantConfirmationInfo
     private bool $isEmailSent = false;
 
     #[ORM\Column(nullable: true)]
-    private ?\DateTimeImmutable $emailSentAt = null;
+    private ?DateTimeImmutable $emailSentAt = null;
 
     #[ORM\Column]
     private bool $isConfirmedByAdmin = false;
 
     #[ORM\Column(nullable: true)]
-    private ?\DateTimeImmutable $confirmedByAdminAt = null;
+    private ?DateTimeImmutable $confirmedByAdminAt = null;
 
     #[ORM\ManyToOne]
     private ?User $admin = null;
@@ -41,14 +42,14 @@ class ParticipantConfirmationInfo
     private bool $isConfirmedByPlayer = false;
 
     #[ORM\Column(nullable: true)]
-    private ?\DateTimeImmutable $confirmedByPlayerAt = null;
+    private ?DateTimeImmutable $confirmedByPlayerAt = null;
 
     /**
      * Créneau communiqué au joueur lors du dernier email (copie, pas de relation : le créneau peut disparaître).
      * null = le joueur n'a pas de créneau en tête pour ce match (jamais notifié, ou notifié de l'annulation).
      */
     #[ORM\Column(type: Types::DATE_IMMUTABLE, nullable: true)]
-    private ?\DateTimeImmutable $notifiedOn = null;
+    private ?DateTimeImmutable $notifiedOn = null;
 
     #[ORM\Column(length: 20, nullable: true)]
     private ?string $notifiedTimeRange = null;
@@ -57,7 +58,7 @@ class ParticipantConfirmationInfo
     private ?string $notifiedCourt = null;
 
     #[ORM\Column(nullable: true)]
-    private ?\DateTimeImmutable $remindedAt = null;
+    private ?DateTimeImmutable $remindedAt = null;
 
     public function getId(): ?int
     {
@@ -88,12 +89,12 @@ class ParticipantConfirmationInfo
         return $this;
     }
 
-    public function getEmailSentAt(): ?\DateTimeImmutable
+    public function getEmailSentAt(): ?DateTimeImmutable
     {
         return $this->emailSentAt;
     }
 
-    public function setEmailSentAt(?\DateTimeImmutable $emailSentAt): static
+    public function setEmailSentAt(?DateTimeImmutable $emailSentAt): static
     {
         $this->emailSentAt = $emailSentAt;
 
@@ -112,12 +113,12 @@ class ParticipantConfirmationInfo
         return $this;
     }
 
-    public function getConfirmedByAdminAt(): ?\DateTimeImmutable
+    public function getConfirmedByAdminAt(): ?DateTimeImmutable
     {
         return $this->confirmedByAdminAt;
     }
 
-    public function setConfirmedByAdminAt(?\DateTimeImmutable $confirmedByAdminAt): static
+    public function setConfirmedByAdminAt(?DateTimeImmutable $confirmedByAdminAt): static
     {
         $this->confirmedByAdminAt = $confirmedByAdminAt;
 
@@ -148,12 +149,12 @@ class ParticipantConfirmationInfo
         return $this;
     }
 
-    public function getConfirmedByPlayerAt(): ?\DateTimeImmutable
+    public function getConfirmedByPlayerAt(): ?DateTimeImmutable
     {
         return $this->confirmedByPlayerAt;
     }
 
-    public function setConfirmedByPlayerAt(?\DateTimeImmutable $confirmedByPlayerAt): static
+    public function setConfirmedByPlayerAt(?DateTimeImmutable $confirmedByPlayerAt): static
     {
         $this->confirmedByPlayerAt = $confirmedByPlayerAt;
 
@@ -165,7 +166,7 @@ class ParticipantConfirmationInfo
         return $this->isConfirmedByAdmin || $this->isConfirmedByPlayer;
     }
 
-    public function getNotifiedOn(): ?\DateTimeImmutable
+    public function getNotifiedOn(): ?DateTimeImmutable
     {
         return $this->notifiedOn;
     }
@@ -180,12 +181,12 @@ class ParticipantConfirmationInfo
         return $this->notifiedCourt;
     }
 
-    public function getRemindedAt(): ?\DateTimeImmutable
+    public function getRemindedAt(): ?DateTimeImmutable
     {
         return $this->remindedAt;
     }
 
-    public function setRemindedAt(?\DateTimeImmutable $remindedAt): static
+    public function setRemindedAt(?DateTimeImmutable $remindedAt): static
     {
         $this->remindedAt = $remindedAt;
 
@@ -197,7 +198,7 @@ class ParticipantConfirmationInfo
      */
     public function snapshotSlot(?Slot $slot): static
     {
-        $this->notifiedOn = $slot ? \DateTimeImmutable::createFromInterface($slot->getDate()->getDate()) : null;
+        $this->notifiedOn = $slot ? DateTimeImmutable::createFromInterface($slot->getDate()->getDate()) : null;
         $this->notifiedTimeRange = $slot?->getTimeRange();
         $this->notifiedCourt = $slot ? (string) $slot->getCourt() : null;
 
@@ -257,7 +258,7 @@ class ParticipantConfirmationInfo
             return $this->isSlotChanged() ? self::PENDING_CHANGED : null;
         }
 
-        if ($this->isEmailSent && $this->notifiedOn !== null && $this->notifiedOn >= new \DateTimeImmutable('today')) {
+        if ($this->isEmailSent && $this->notifiedOn !== null && $this->notifiedOn >= new DateTimeImmutable('today')) {
             return self::PENDING_CANCELLED;
         }
 

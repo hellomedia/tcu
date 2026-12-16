@@ -3,6 +3,9 @@
 namespace App\Service\Ranking;
 
 use App\Enum\Ranking;
+use DOMDocument;
+use DOMNodeList;
+use DOMXPath;
 
 /**
  * Lit les classements sur la page d'un joueur : https://mon-classement-tennis.be/joueur/{numéro d'affiliation}
@@ -24,14 +27,14 @@ class RankingPageParser
 
     public function parse(string $html): FetchedRanking
     {
-        $dom = new \DOMDocument();
+        $dom = new DOMDocument();
         $previous = libxml_use_internal_errors(true);
         // force utf-8 : sans ça DOMDocument lit la page en latin1
         $dom->loadHTML('<?xml encoding="UTF-8">' . $html);
         libxml_clear_errors();
         libxml_use_internal_errors($previous);
 
-        $xpath = new \DOMXPath($dom);
+        $xpath = new DOMXPath($dom);
 
         // numéro d'affiliation inconnu : le site répond 200 avec une page "Joueur non trouvé" (pas une 404)
         $pageTitle = $xpath->query('//title')->item(0)?->textContent ?? '';
@@ -68,7 +71,7 @@ class RankingPageParser
             }
 
             // classement inconnu de l'app (série A...) : on garde le texte du 2e span pour le signaler
-            if ($previsionalRaw === null && $leaves instanceof \DOMNodeList && $leaves->length >= 2) {
+            if ($previsionalRaw === null && $leaves instanceof DOMNodeList && $leaves->length >= 2) {
                 $previsionalRaw = $this->normalizeSpaces($leaves->item(1)->textContent);
             }
         }

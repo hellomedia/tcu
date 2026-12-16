@@ -3,6 +3,7 @@
 namespace App\EventSubscriber;
 
 use App\Entity\User;
+use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\Security\Http\Event\LoginSuccessEvent;
@@ -36,7 +37,7 @@ class LastLoginSubscriber implements EventSubscriberInterface
             return;
         }
 
-        $user->setLastLogin(new \DateTimeImmutable());
+        $user->setLastLogin(new DateTimeImmutable());
         $this->entityManager->flush();
     }
 }

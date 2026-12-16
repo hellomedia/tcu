@@ -3,6 +3,7 @@
 namespace App\Entity;
 
 use App\Repository\PracticeParticipantRepository;
+use DateTimeImmutable;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
@@ -41,20 +42,20 @@ class PracticeParticipant
     private ?bool $coming = null;
 
     #[ORM\Column(nullable: true)]
-    private ?\DateTimeImmutable $answeredAt = null;
+    private ?DateTimeImmutable $answeredAt = null;
 
     #[ORM\Column]
     private bool $isEmailSent = false;
 
     #[ORM\Column(nullable: true)]
-    private ?\DateTimeImmutable $emailSentAt = null;
+    private ?DateTimeImmutable $emailSentAt = null;
 
     /**
      * Horaire communiqué au joueur lors du dernier email (copie, pas de relation : les créneaux peuvent changer).
      * null = rien en tête pour cet entraînement (jamais notifié, ou notifié de l'annulation).
      */
     #[ORM\Column(type: Types::DATE_IMMUTABLE, nullable: true)]
-    private ?\DateTimeImmutable $notifiedOn = null;
+    private ?DateTimeImmutable $notifiedOn = null;
 
     #[ORM\Column(length: 20, nullable: true)]
     private ?string $notifiedTimeRange = null;
@@ -104,12 +105,12 @@ class PracticeParticipant
     public function answer(?bool $coming): static
     {
         $this->coming = $coming;
-        $this->answeredAt = $coming === null ? null : new \DateTimeImmutable();
+        $this->answeredAt = $coming === null ? null : new DateTimeImmutable();
 
         return $this;
     }
 
-    public function getAnsweredAt(): ?\DateTimeImmutable
+    public function getAnsweredAt(): ?DateTimeImmutable
     {
         return $this->answeredAt;
     }
@@ -119,12 +120,12 @@ class PracticeParticipant
         return $this->isEmailSent;
     }
 
-    public function getEmailSentAt(): ?\DateTimeImmutable
+    public function getEmailSentAt(): ?DateTimeImmutable
     {
         return $this->emailSentAt;
     }
 
-    public function getNotifiedOn(): ?\DateTimeImmutable
+    public function getNotifiedOn(): ?DateTimeImmutable
     {
         return $this->notifiedOn;
     }
@@ -132,7 +133,7 @@ class PracticeParticipant
     /**
      * Mémorise l'horaire tel qu'il vient d'être communiqué au joueur (annulation communiquée : rien en tête)
      */
-    public function markNotified(\DateTimeImmutable $now): static
+    public function markNotified(DateTimeImmutable $now): static
     {
         $this->isEmailSent = true;
         $this->emailSentAt = $now;
@@ -213,7 +214,7 @@ class PracticeParticipant
             return $participant->isScheduleChanged() ? self::PENDING_CHANGED : null;
         }
 
-        if ($participant !== null && $participant->isEmailSent && $participant->notifiedOn !== null && $participant->notifiedOn >= new \DateTimeImmutable('today')) {
+        if ($participant !== null && $participant->isEmailSent && $participant->notifiedOn !== null && $participant->notifiedOn >= new DateTimeImmutable('today')) {
             return self::PENDING_CANCELLED;
         }
 

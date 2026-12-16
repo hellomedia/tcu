@@ -7,6 +7,7 @@ use App\Enum\Ranking;
 use App\Enum\RankingSource;
 use App\Enum\RegistrationStatus;
 use App\Repository\RegistrationRepository;
+use DateTimeImmutable;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
@@ -56,7 +57,7 @@ class Registration implements EntityInterface
     private ?RankingSource $rankingSource = null;
 
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
-    private ?\DateTimeImmutable $rankingFetchedAt = null;
+    private ?DateTimeImmutable $rankingFetchedAt = null;
 
     #[ORM\Column(nullable: true)]
     private ?bool $interfacs = null;
@@ -146,7 +147,7 @@ class Registration implements EntityInterface
         return $this->rankingOrder;
     }
 
-    public function setRankingFrom(?Ranking $ranking, RankingSource $source, ?\DateTimeImmutable $fetchedAt = null): static
+    public function setRankingFrom(?Ranking $ranking, RankingSource $source, ?DateTimeImmutable $fetchedAt = null): static
     {
         $this->setRanking($ranking);
 
@@ -161,7 +162,7 @@ class Registration implements EntityInterface
         return $this->rankingSource;
     }
 
-    public function getRankingFetchedAt(): ?\DateTimeImmutable
+    public function getRankingFetchedAt(): ?DateTimeImmutable
     {
         return $this->rankingFetchedAt;
     }

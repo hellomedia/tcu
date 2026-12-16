@@ -8,6 +8,8 @@ use App\Entity\Registration;
 use App\Entity\Season;
 use App\Repository\AvailabilityRepository;
 use App\Repository\DateRepository;
+use DateTimeImmutable;
+use DateTimeInterface;
 use Doctrine\ORM\EntityManagerInterface;
 
 /**
@@ -41,7 +43,7 @@ class AvailabilityGrid
     /** @var array<int, Date[]> dates à venir par saison */
     private array $upcomingDates = [];
 
-    /** @var array<int, \DateTimeImmutable> début de la fenêtre PLANNING par saison */
+    /** @var array<int, DateTimeImmutable> début de la fenêtre PLANNING par saison */
     private array $planningStarts = [];
 
     /** @var array<int, array<string, bool>> réponses par inscription : [registrationId][dateId-H:i] => available */
@@ -68,12 +70,12 @@ class AvailabilityGrid
     /**
      * Aujourd'hui, ou la première date de la saison si elle n'a pas encore commencé
      */
-    private function getPlanningStart(Season $season): \DateTimeImmutable
+    private function getPlanningStart(Season $season): DateTimeImmutable
     {
         if (!isset($this->planningStarts[$season->getId()])) {
-            $today = new \DateTimeImmutable('today');
+            $today = new DateTimeImmutable('today');
             $firstDate = $this->dateRepository->findFirstDate($season)?->getDate();
-            $this->planningStarts[$season->getId()] = $firstDate !== null && $firstDate > $today ? \DateTimeImmutable::createFromInterface($firstDate) : $today;
+            $this->planningStarts[$season->getId()] = $firstDate !== null && $firstDate > $today ? DateTimeImmutable::createFromInterface($firstDate) : $today;
         }
 
         return $this->planningStarts[$season->getId()];
@@ -82,7 +84,7 @@ class AvailabilityGrid
     /**
      * Heures de début distinctes des créneaux d'une date (le terrain est indifférent)
      *
-     * @return array<string, array{startsAt: \DateTimeImmutable, endsAt: \DateTimeImmutable, label: string}> indexé par H:i
+     * @return array<string, array{startsAt: DateTimeImmutable, endsAt: DateTimeImmutable, label: string}> indexé par H:i
      */
     public function getTimes(Date $date): array
     {
@@ -109,7 +111,7 @@ class AvailabilityGrid
      * null quand il n'y a pas de quoi faire deux groupes
      *
      * @return array{
-     *     dates: list<array{date: Date, status: string, times: list<array{key: string, label: string, startsAt: \DateTimeImmutable, status: string, new: bool}>, available: int, answered: int, new: int, later: bool}>,
+     *     dates: list<array{date: Date, status: string, times: list<array{key: string, label: string, startsAt: DateTimeImmutable, status: string, new: bool}>, available: int, answered: int, new: int, later: bool}>,
      *     summary: array{status: string, answered: int, partial: int, total: int, missingNear: int, missingSoon: int, missingPlanning: int, partialNear: int},
      *     sections: array{near: array{status: string, answered: int, partial: int, total: int}, later: array{status: string, answered: int, partial: int, total: int}}|null,
      *     news: array{dates: int, labels: list<string>, first: ?Date}
@@ -123,7 +125,7 @@ class AvailabilityGrid
         $missingSoon = 0;
         $missingPlanning = 0;
         $partialNear = 0;
-        $today = new \DateTimeImmutable('today');
+        $today = new DateTimeImmutable('today');
         $soonLimit = $today->modify(self::SOON);
         $planningLimit = $this->getPlanningStart($registration->getSeason())->modify(self::PLANNING);
         $laterLimit = $today->modify(self::LATER);
@@ -241,7 +243,7 @@ class AvailabilityGrid
     /**
      * Disponibilité d'une inscription pour une date et une heure : 'yes' | 'no' | 'unknown'
      */
-    public function status(?Registration $registration, Date $date, \DateTimeInterface $startsAt): string
+    public function status(?Registration $registration, Date $date, DateTimeInterface $startsAt): string
     {
         if ($registration === null) {
             return self::UNKNOWN;

@@ -9,6 +9,7 @@ use App\Repository\RegistrationRepository;
 use App\Service\Ranking\RankingProposal;
 use App\Service\Ranking\RankingUpdater;
 use App\Service\SeasonContext;
+use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminRoute;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -97,7 +98,7 @@ class RankingController extends BaseController
         if ($proposal->isApplicable()) {
             $store['items'][$registration->getId()] = [
                 'ranking' => $proposal->ranking->value,
-                'fetchedAt' => (new \DateTimeImmutable())->format(\DATE_ATOM),
+                'fetchedAt' => (new DateTimeImmutable())->format(\DATE_ATOM),
             ];
         } else {
             unset($store['items'][$registration->getId()]);
@@ -138,7 +139,7 @@ class RankingController extends BaseController
                 continue;
             }
 
-            $updater->apply($registration, $ranking, self::MODES[$mode], new \DateTimeImmutable($item['fetchedAt']));
+            $updater->apply($registration, $ranking, self::MODES[$mode], new DateTimeImmutable($item['fetchedAt']));
         }
 
         $entityManager->flush();

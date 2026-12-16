@@ -2,6 +2,8 @@
 
 namespace App\Service\Ranking;
 
-class RankingFetchException extends \RuntimeException
+use RuntimeException;
+
+class RankingFetchException extends RuntimeException
 {
 }

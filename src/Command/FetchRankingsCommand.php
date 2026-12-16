@@ -8,6 +8,7 @@ use App\Repository\RegistrationRepository;
 use App\Repository\SeasonRepository;
 use App\Service\Ranking\RankingProposal;
 use App\Service\Ranking\RankingUpdater;
+use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -78,7 +79,7 @@ class FetchRankingsCommand extends Command
         $changes = 0;
         $problems = 0;
         $first = true;
-        $now = new \DateTimeImmutable();
+        $now = new DateTimeImmutable();
 
         foreach ($registrations as $registration) {
             $player = $registration->getPlayer();

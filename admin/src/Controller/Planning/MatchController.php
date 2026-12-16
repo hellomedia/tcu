@@ -15,6 +15,7 @@ use App\Form\MatchAdminConfirmationForm;
 use App\Form\MatchResultForm;
 use App\Form\Model\MatchConfirmationInfo;
 use App\Repository\ParticipantConfirmationInfoRepository;
+use DateTimeImmutable;
 use Doctrine\ORM\EntityManager;
 use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminRoute;
 use Symfony\Bridge\Doctrine\Attribute\MapEntity;
@@ -344,7 +345,7 @@ class MatchController extends BaseController
 
         if ($form->isSubmitted() && $form->isValid()) {
             $admin = $this->getUser();
-            $now = new \DateTimeImmutable();
+            $now = new DateTimeImmutable();
 
             foreach ($dto->getInfos() as $index => $info) {
                 \assert($info instanceof ParticipantConfirmationInfo);

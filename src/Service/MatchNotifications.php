@@ -11,6 +11,7 @@ use App\Entity\PracticeParticipant;
 use App\Entity\Season;
 use App\Repository\GroupRepository;
 use App\Repository\PracticeRepository;
+use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 
 /**
@@ -80,8 +81,8 @@ class MatchNotifications
      *     pendingMatchs: int,
      *     pendingPractices: int,
      *     player: Player,
-     *     lastEmailAt: ?\DateTimeImmutable,
-     *     remindedAt: ?\DateTimeImmutable
+     *     lastEmailAt: ?DateTimeImmutable,
+     *     remindedAt: ?DateTimeImmutable
      * }
      */
     public function collect(Player $player, Season $season): array
@@ -169,7 +170,7 @@ class MatchNotifications
      *
      * @return MatchParticipant[] participants dont l'état a changé (pastilles à rafraîchir)
      */
-    public function markNotified(array $collected, \DateTimeImmutable $now): array
+    public function markNotified(array $collected, DateTimeImmutable $now): array
     {
         $participants = [];
 
@@ -222,7 +223,7 @@ class MatchNotifications
      *
      * @return MatchParticipant[]
      */
-    public function markReminded(array $collected, \DateTimeImmutable $now): array
+    public function markReminded(array $collected, DateTimeImmutable $now): array
     {
         $participants = [];
 

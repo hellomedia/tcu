@@ -26,6 +26,7 @@ use App\Enum\RegistrationStatus;
 use App\Enum\SeasonType;
 use App\Enum\Side;
 use App\Service\RegistrationPrefiller;
+use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -208,7 +209,7 @@ class LoadFixturesCommand extends Command
      */
     private function loadSeasons(): array
     {
-        $today = new \DateTimeImmutable('today');
+        $today = new DateTimeImmutable('today');
         $year = (int) $today->format('Y');
         $month = (int) $today->format('n');
 
@@ -349,8 +350,8 @@ class LoadFixturesCommand extends Command
     /**
      * Saison terminée : tous les matchs sont programmés et joués
      *
-     * @param Group[]              $groups
-     * @param \DateTimeImmutable[] $days
+     * @param Group[]             $groups
+     * @param DateTimeImmutable[] $days
      */
     private function loadPlayedMatchs(array $groups, array $days): void
     {
@@ -376,7 +377,7 @@ class LoadFixturesCommand extends Command
      */
     private function loadCurrentMatchs(array $groups, Season $season): array
     {
-        $today = new \DateTimeImmutable('today');
+        $today = new DateTimeImmutable('today');
 
         $pastDays = $today > $season->getStartsOn() ? $this->saturdays($season->getStartsOn(), $today->modify('-1 day')) : [];
         $futureDays = $this->saturdays(max($today, $season->getStartsOn()), $season->getEndsOn());
@@ -487,7 +488,7 @@ class LoadFixturesCommand extends Command
      */
     private function loadAvailabilities(Season $season): void
     {
-        $today = new \DateTimeImmutable('today');
+        $today = new DateTimeImmutable('today');
         $dates = array_values(array_filter($this->dates, fn (Date $date) => $date->getDate() >= $today && $date->getDate() >= $season->getStartsOn() && $date->getDate() <= $season->getEndsOn()));
         usort($dates, fn (Date $a, Date $b) => $a->getDate() <=> $b->getDate());
 
@@ -617,7 +618,7 @@ class LoadFixturesCommand extends Command
     /**
      * Samedis de 16h à 20h, créneaux d'une heure sur les 3 terrains
      *
-     * @param \DateTimeImmutable[] $days
+     * @param DateTimeImmutable[] $days
      *
      * @return Slot[]
      */
@@ -651,9 +652,9 @@ class LoadFixturesCommand extends Command
     }
 
     /**
-     * @return \DateTimeImmutable[]
+     * @return DateTimeImmutable[]
      */
-    private function saturdays(\DateTimeImmutable $from, \DateTimeImmutable $to): array
+    private function saturdays(DateTimeImmutable $from, DateTimeImmutable $to): array
     {
         $days = [];
         $day = $from->format('N') === '6' ? $from : $from->modify('next saturday');

@@ -2,6 +2,7 @@
 
 namespace Pack\Security;
 
+use DateTime;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
@@ -81,7 +82,7 @@ class BotDetector
             return true;
         }
 
-        $secondsSincePageLoad = (int) (new \DateTime())->format('U') - (int) $request->request->get('time-check');
+        $secondsSincePageLoad = (int) (new DateTime())->format('U') - (int) $request->request->get('time-check');
 
         if ($secondsSincePageLoad <= 2) {
             $this->requestStack->getSession()->set('type', 'r');

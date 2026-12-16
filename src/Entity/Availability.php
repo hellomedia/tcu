@@ -4,6 +4,8 @@ namespace App\Entity;
 
 use App\Entity\Interface\EntityInterface;
 use App\Repository\AvailabilityRepository;
+use DateTimeImmutable;
+use DateTimeInterface;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
@@ -32,7 +34,7 @@ class Availability implements EntityInterface
     private ?Date $date = null;
 
     #[ORM\Column(type: Types::TIME_IMMUTABLE)]
-    private ?\DateTimeImmutable $startsAt = null;
+    private ?DateTimeImmutable $startsAt = null;
 
     #[ORM\Column]
     private bool $available = false;
@@ -66,12 +68,12 @@ class Availability implements EntityInterface
         return $this;
     }
 
-    public function getStartsAt(): ?\DateTimeImmutable
+    public function getStartsAt(): ?DateTimeImmutable
     {
         return $this->startsAt;
     }
 
-    public function setStartsAt(\DateTimeImmutable $startsAt): static
+    public function setStartsAt(DateTimeImmutable $startsAt): static
     {
         $this->startsAt = $startsAt;
 
@@ -98,7 +100,7 @@ class Availability implements EntityInterface
         return self::key($this->date, $this->startsAt);
     }
 
-    public static function key(Date $date, \DateTimeInterface $startsAt): string
+    public static function key(Date $date, DateTimeInterface $startsAt): string
     {
         return $date->getId() . '-' . $startsAt->format('H:i');
     }

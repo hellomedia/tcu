@@ -8,6 +8,7 @@ use App\Entity\ParticipantConfirmationInfo;
 use App\Repository\InterfacMatchRepository;
 use App\Repository\PlayerRepository;
 use App\Service\SeasonContext;
+use DateTimeImmutable;
 use Doctrine\ORM\EntityManager;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -55,7 +56,7 @@ class MatchController extends BaseController
         }
 
         $confirmationInfo->setIsConfirmedByPlayer(true);
-        $confirmationInfo->setConfirmedByPlayerAt(new \DateTimeImmutable());
+        $confirmationInfo->setConfirmedByPlayerAt(new DateTimeImmutable());
 
         $entityManager->flush();
 

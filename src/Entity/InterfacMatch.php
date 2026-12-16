@@ -6,6 +6,8 @@ use App\Entity\Interface\EntityInterface;
 use App\Enum\MatchFormat;
 use App\Enum\Side;
 use App\Repository\InterfacMatchRepository;
+use DateTimeImmutable;
+use DateTimeInterface;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
@@ -160,7 +162,7 @@ class InterfacMatch implements EntityInterface
         return $this->booking?->getTimeRange();
     }
 
-    public function startsAt(): ?\DateTimeImmutable
+    public function startsAt(): ?DateTimeImmutable
     {
         return $this->booking?->getSlot()?->getStartsAt();
     }
@@ -175,7 +177,7 @@ class InterfacMatch implements EntityInterface
         return $this->getBooking()?->getSlot()?->getDate();
     }
 
-    public function getDateEntityDate(): ?\DateTimeInterface
+    public function getDateEntityDate(): ?DateTimeInterface
     {
         return $this->getDate()?->getDate();
     }

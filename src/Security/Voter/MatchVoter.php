@@ -4,6 +4,7 @@ namespace App\Security\Voter;
 
 use App\Entity\InterfacMatch;
 use App\Entity\User;
+use LogicException;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authorization\AccessDecisionManagerInterface;
 use Symfony\Component\Security\Core\Authorization\Voter\Vote;
@@ -53,7 +54,7 @@ final class MatchVoter extends Voter
 
         return match ($attribute) {
             self::EDIT => $this->canEdit($match, $user),
-            default => throw new \LogicException('This code should not be reached!'),
+            default => throw new LogicException('This code should not be reached!'),
         };
     }
 

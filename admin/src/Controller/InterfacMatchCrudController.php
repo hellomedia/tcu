@@ -8,6 +8,7 @@ use App\Entity\InterfacMatch;
 use App\Entity\Player;
 use App\Enum\MatchFormat;
 use App\Enum\Side;
+use Closure;
 use Doctrine\ORM\EntityRepository;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Filters;
@@ -184,7 +185,7 @@ class InterfacMatchCrudController extends AbstractCrudController
     /**
      * Convert chosen players into MatchParticipant rows
      */
-    private function postSubmitListener(): \Closure
+    private function postSubmitListener(): Closure
     {
         return function (FormEvent $event) {
             /** @var InterfacMatch $match */

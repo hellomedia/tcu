@@ -4,6 +4,7 @@ namespace App\Form\Handler;
 
 use App\Entity\Slot;
 use App\Repository\SlotRepository;
+use DateTimeImmutable;
 use Doctrine\ORM\EntityManager;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
@@ -39,11 +40,11 @@ class SlotBulkRemoveFormHandler
         }
 
         $slots = $this->slotRepository->findInWindow(
-            \DateTimeImmutable::createFromInterface($startDate),
-            \DateTimeImmutable::createFromInterface($endDate),
+            DateTimeImmutable::createFromInterface($startDate),
+            DateTimeImmutable::createFromInterface($endDate),
             $form->get('courts')->getData()->toArray(),
-            \DateTimeImmutable::createFromInterface($form->get('startTime')->getData()),
-            \DateTimeImmutable::createFromInterface($form->get('endTime')->getData()),
+            DateTimeImmutable::createFromInterface($form->get('startTime')->getData()),
+            DateTimeImmutable::createFromInterface($form->get('endTime')->getData()),
         );
 
         $removed = $booked = [];

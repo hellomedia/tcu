@@ -16,6 +16,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Config\Option\Font;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Option\GrayScale;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Theme;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractDashboardController;
+use Stringable;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
@@ -58,10 +59,10 @@ class DashboardController extends AbstractDashboardController
             ->setAutofocusSearch()
             ->showEntityActionsInlined()
             ->setFormThemes(['@admin/form/form_theme.html.twig'])
-            ->setPageTitle(Crud::PAGE_DETAIL, static function (\Stringable $entity) {
+            ->setPageTitle(Crud::PAGE_DETAIL, static function (Stringable $entity) {
                 return $entity;
             })
-            ->setPageTitle(Crud::PAGE_EDIT, static function (\Stringable $entity) {
+            ->setPageTitle(Crud::PAGE_EDIT, static function (Stringable $entity) {
                 return 'Modifier ' . $entity;
             })
         ;

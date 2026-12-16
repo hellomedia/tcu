@@ -5,6 +5,7 @@ namespace App\Service\Ranking;
 use App\Entity\Registration;
 use App\Enum\Ranking;
 use App\Enum\RankingSource;
+use DateTimeImmutable;
 
 /**
  * Récupère le classement du joueur d'une inscription et dit ce qu'il faut en faire.
@@ -71,7 +72,7 @@ class RankingUpdater
         return new RankingProposal($status, $ranking, $fetched->playerName);
     }
 
-    public function apply(Registration $registration, Ranking $ranking, bool $previsional, \DateTimeImmutable $fetchedAt): void
+    public function apply(Registration $registration, Ranking $ranking, bool $previsional, DateTimeImmutable $fetchedAt): void
     {
         $registration->setRankingFrom($ranking, self::getSource($previsional), $fetchedAt);
     }

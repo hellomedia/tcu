@@ -7,6 +7,7 @@ use App\Entity\Date;
 use App\Entity\Group;
 use App\Entity\Season;
 use App\Entity\Slot;
+use DateTimeImmutable;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\QueryBuilder;
@@ -31,7 +32,7 @@ class DateRepository extends ServiceEntityRepository
     {
         return $this->withMatchs($this->createQueryBuilder('d'))
             ->andWhere('d.date >= :since')
-            ->setParameter('since', new \DateTimeImmutable("today -$daysBefore days"), Types::DATE_IMMUTABLE)
+            ->setParameter('since', new DateTimeImmutable("today -$daysBefore days"), Types::DATE_IMMUTABLE)
             ->orderBy('d.date', 'ASC')
             ->getQuery()
             ->getResult()
@@ -244,12 +245,12 @@ class DateRepository extends ServiceEntityRepository
         $dates = $this->createQueryBuilder('d')
             ->select('d.date')
             ->andWhere('d.date >= :today')
-            ->setParameter('today', new \DateTimeImmutable('today'), Types::DATE_IMMUTABLE)
+            ->setParameter('today', new DateTimeImmutable('today'), Types::DATE_IMMUTABLE)
             ->getQuery()
             ->getSingleColumnResult()
         ;
 
-        $weekdays = array_unique(array_map(fn (string $date) => (int) (new \DateTimeImmutable($date))->format('N'), $dates));
+        $weekdays = array_unique(array_map(fn (string $date) => (int) (new DateTimeImmutable($date))->format('N'), $dates));
         sort($weekdays);
 
         return $weekdays;
@@ -260,7 +261,7 @@ class DateRepository extends ServiceEntityRepository
     {
         // Normalize & de-dup to strict Y-m-d
         $dates = array_map(
-            fn (string $s) => (new \DateTimeImmutable($s))->format('Y-m-d'),
+            fn (string $s) => (new DateTimeImmutable($s))->format('Y-m-d'),
             $ymds
         );
         $dates = array_values(array_unique($dates));
@@ -270,8 +271,8 @@ class DateRepository extends ServiceEntityRepository
 
         // Boundaries via lexicographic sort (valid for Y-m-d)
         sort($dates);
-        $min = new \DateTimeImmutable($dates[0]);
-        $max = new \DateTimeImmutable($dates[\count($dates) - 1]);
+        $min = new DateTimeImmutable($dates[0]);
+        $max = new DateTimeImmutable($dates[\count($dates) - 1]);
 
         // Query in one range
         $result = $this->createQueryBuilder('d')

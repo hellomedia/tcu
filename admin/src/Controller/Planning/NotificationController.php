@@ -7,6 +7,7 @@ use App\Controller\BaseController;
 use App\Entity\Player;
 use App\Service\MatchNotifications;
 use App\Service\SeasonContext;
+use DateTimeImmutable;
 use Doctrine\ORM\EntityManager;
 use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminRoute;
 use Symfony\Component\HttpFoundation\Response;
@@ -106,7 +107,7 @@ class NotificationController extends BaseController
     private function notify(array $players): int
     {
         $season = $this->seasonContext->getSelected();
-        $now = new \DateTimeImmutable();
+        $now = new DateTimeImmutable();
         $sent = 0;
 
         foreach ($players as $player) {
@@ -127,7 +128,7 @@ class NotificationController extends BaseController
     private function remindPlayers(array $players): int
     {
         $season = $this->seasonContext->getSelected();
-        $now = new \DateTimeImmutable();
+        $now = new DateTimeImmutable();
         $sent = 0;
 
         foreach ($players as $player) {

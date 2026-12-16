@@ -5,6 +5,7 @@ namespace Pack\Security\Controller;
 use App\Controller\BaseController;
 use App\Entity\User;
 use Doctrine\ORM\EntityManager;
+use LogicException;
 use Pack\Security\Form\ChangePasswordForm;
 use Pack\Security\Form\ResetPasswordRequestForm;
 use Pack\Security\LoginFormAuthenticator;
@@ -105,7 +106,7 @@ class ResetPasswordController extends BaseController
         // Valid token => continue
 
         if (!$user instanceof User) {
-            throw new \LogicException('user not instance of User');
+            throw new LogicException('user not instance of User');
         }
 
         $form = $this->createForm(ChangePasswordForm::class, $user);

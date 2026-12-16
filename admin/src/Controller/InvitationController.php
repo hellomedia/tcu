@@ -9,6 +9,7 @@ use App\Repository\RegistrationRepository;
 use App\Repository\SeasonRepository;
 use App\Repository\UserRepository;
 use App\Service\SeasonContext;
+use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminRoute;
 use Symfony\Component\HttpFoundation\Request;
@@ -41,7 +42,7 @@ class InvitationController extends BaseController
     {
         $season = $seasonContext->getSelected();
         $sections = array_fill_keys(self::STATUSES, []);
-        $expiredBefore = new \DateTimeImmutable(sprintf('-%d days', InvitationMailer::LIFETIME_DAYS));
+        $expiredBefore = new DateTimeImmutable(sprintf('-%d days', InvitationMailer::LIFETIME_DAYS));
 
         if ($season !== null) {
             foreach ($registrationRepository->findInterfacsBySeason($season) as $registration) {

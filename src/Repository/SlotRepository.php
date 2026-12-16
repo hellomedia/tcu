@@ -7,6 +7,7 @@ use App\Entity\Court;
 use App\Entity\Date;
 use App\Entity\Practice;
 use App\Entity\Slot;
+use DateTimeImmutable;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\QueryBuilder;
@@ -54,7 +55,7 @@ class SlotRepository extends ServiceEntityRepository
      *
      * @return Slot[]
      */
-    public function findInWindow(\DateTimeImmutable $startDate, \DateTimeImmutable $endDate, array $courts, \DateTimeImmutable $startTime, \DateTimeImmutable $endTime): array
+    public function findInWindow(DateTimeImmutable $startDate, DateTimeImmutable $endDate, array $courts, DateTimeImmutable $startTime, DateTimeImmutable $endTime): array
     {
         if (!$courts) {
             return [];

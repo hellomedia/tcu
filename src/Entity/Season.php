@@ -5,6 +5,7 @@ namespace App\Entity;
 use App\Entity\Interface\EntityInterface;
 use App\Enum\SeasonType;
 use App\Repository\SeasonRepository;
+use DateTimeImmutable;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
@@ -44,10 +45,10 @@ class Season implements EntityInterface
     private ?int $year = null;
 
     #[ORM\Column(type: Types::DATE_IMMUTABLE)]
-    private ?\DateTimeImmutable $startsOn = null;
+    private ?DateTimeImmutable $startsOn = null;
 
     #[ORM\Column(type: Types::DATE_IMMUTABLE)]
-    private ?\DateTimeImmutable $endsOn = null;
+    private ?DateTimeImmutable $endsOn = null;
 
     /**
      * Une seule saison courante à la fois : voir SeasonRepository::setCurrent()
@@ -144,15 +145,15 @@ class Season implements EntityInterface
 
         if ($this->startsOn === null) {
             $this->startsOn = match ($this->type) {
-                SeasonType::SUMMER => new \DateTimeImmutable(sprintf('%d-04-01', $this->year)),
-                SeasonType::WINTER => new \DateTimeImmutable(sprintf('%d-11-01', $this->year)),
+                SeasonType::SUMMER => new DateTimeImmutable(sprintf('%d-04-01', $this->year)),
+                SeasonType::WINTER => new DateTimeImmutable(sprintf('%d-11-01', $this->year)),
             };
         }
 
         if ($this->endsOn === null) {
             $this->endsOn = match ($this->type) {
-                SeasonType::SUMMER => new \DateTimeImmutable(sprintf('%d-10-31', $this->year)),
-                SeasonType::WINTER => new \DateTimeImmutable(sprintf('%d-03-31', $this->year + 1)),
+                SeasonType::SUMMER => new DateTimeImmutable(sprintf('%d-10-31', $this->year)),
+                SeasonType::WINTER => new DateTimeImmutable(sprintf('%d-03-31', $this->year + 1)),
             };
         }
 
@@ -209,24 +210,24 @@ class Season implements EntityInterface
         return $this;
     }
 
-    public function getStartsOn(): ?\DateTimeImmutable
+    public function getStartsOn(): ?DateTimeImmutable
     {
         return $this->startsOn;
     }
 
-    public function setStartsOn(?\DateTimeImmutable $startsOn): static
+    public function setStartsOn(?DateTimeImmutable $startsOn): static
     {
         $this->startsOn = $startsOn;
 
         return $this;
     }
 
-    public function getEndsOn(): ?\DateTimeImmutable
+    public function getEndsOn(): ?DateTimeImmutable
     {
         return $this->endsOn;
     }
 
-    public function setEndsOn(?\DateTimeImmutable $endsOn): static
+    public function setEndsOn(?DateTimeImmutable $endsOn): static
     {
         $this->endsOn = $endsOn;
 

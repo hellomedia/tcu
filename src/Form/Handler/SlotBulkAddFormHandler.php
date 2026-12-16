@@ -8,7 +8,9 @@ use App\Entity\Slot;
 use App\Repository\DateRepository;
 use App\Service\NewSlotAvailability;
 use DateInterval;
+use DateTimeImmutable;
 use DateTimeInterface;
+use DateTimeZone;
 use Doctrine\ORM\EntityManager;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
@@ -43,9 +45,9 @@ class SlotBulkAddFormHandler
         $endTime = $form->get('endTime')->getData();     // DateTimeInterface (time-only)
         $slotDuration = $form->get('duration')->getData();    // SlotDuration enum
 
-        $week = new \DateInterval('P1W');
-        $cursor = \DateTimeImmutable::createFromInterface($startDate)->setTime(0, 0);
-        $lastDate = \DateTimeImmutable::createFromInterface($endDate)->setTime(0, 0);
+        $week = new DateInterval('P1W');
+        $cursor = DateTimeImmutable::createFromInterface($startDate)->setTime(0, 0);
+        $lastDate = DateTimeImmutable::createFromInterface($endDate)->setTime(0, 0);
 
         // 1) Collect all target days (Y-m-d)
         $ymds = [];
@@ -59,7 +61,7 @@ class SlotBulkAddFormHandler
         // 3) Create missing Date rows
         foreach ($ymds as $ymd) {
             if (!isset($existing[$ymd])) {
-                $date = (new Date())->setDate(new \DateTimeImmutable($ymd));
+                $date = (new Date())->setDate(new DateTimeImmutable($ymd));
                 $this->entityManager->persist($date);
                 $existing[$ymd] = $date;
             }
@@ -148,9 +150,9 @@ class SlotBulkAddFormHandler
     /**
      * Combine a date (Y-m-d) and a time (H:i) as wall clock, in $tz.
      */
-    private function combineDateAndTime(\DateTimeInterface $date, \DateTimeInterface $time, \DateTimeZone $tz): \DateTimeImmutable
+    private function combineDateAndTime(DateTimeInterface $date, DateTimeInterface $time, DateTimeZone $tz): DateTimeImmutable
     {
-        return new \DateTimeImmutable(
+        return new DateTimeImmutable(
             $date->format('Y-m-d') . ' ' . $time->format('H:i'),
             $tz
         );
@@ -159,9 +161,9 @@ class SlotBulkAddFormHandler
     /**
      * Convert a DateInterval to seconds (safe for H/M/S ranges).
      */
-    private function intervalInSeconds(\DateInterval $i): int
+    private function intervalInSeconds(DateInterval $i): int
     {
-        $start = new \DateTimeImmutable('@0');
+        $start = new DateTimeImmutable('@0');
         $end = $start->add($i);
 
         return $end->getTimestamp() - $start->getTimestamp();

@@ -5,6 +5,7 @@ namespace App\Entity;
 use App\Entity\Interface\EntityInterface;
 use App\Helper\DateHelper;
 use App\Repository\PracticeRepository;
+use DateTimeImmutable;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
@@ -67,13 +68,13 @@ class Practice implements EntityInterface
     private ?string $note = null;
 
     #[ORM\Column(nullable: true)]
-    private ?\DateTimeImmutable $cancelledAt = null;
+    private ?DateTimeImmutable $cancelledAt = null;
 
     /**
      * Horaire au moment de l'annulation (copie : les créneaux sont libérés, ils peuvent être réservés par un match)
      */
     #[ORM\Column(type: Types::DATE_IMMUTABLE, nullable: true)]
-    private ?\DateTimeImmutable $cancelledOn = null;
+    private ?DateTimeImmutable $cancelledOn = null;
 
     #[ORM\Column(length: 20, nullable: true)]
     private ?string $cancelledTimeRange = null;
@@ -82,7 +83,7 @@ class Practice implements EntityInterface
     private ?string $cancelledCourts = null;
 
     #[ORM\Column]
-    private ?\DateTimeImmutable $createdAt = null;
+    private ?DateTimeImmutable $createdAt = null;
 
     /**
      * @var Collection<int, Booking>
@@ -102,7 +103,7 @@ class Practice implements EntityInterface
         $this->players = new ArrayCollection();
         $this->bookings = new ArrayCollection();
         $this->participants = new ArrayCollection();
-        $this->createdAt = new \DateTimeImmutable();
+        $this->createdAt = new DateTimeImmutable();
     }
 
     public function __toString(): string
@@ -220,7 +221,7 @@ class Practice implements EntityInterface
         return $this;
     }
 
-    public function getCancelledAt(): ?\DateTimeImmutable
+    public function getCancelledAt(): ?DateTimeImmutable
     {
         return $this->cancelledAt;
     }
@@ -242,7 +243,7 @@ class Practice implements EntityInterface
         $this->cancelledOn = $this->getDay();
         $this->cancelledTimeRange = $this->getTimeRange();
         $this->cancelledCourts = mb_substr($this->getCourtsLabel(), 0, 100);
-        $this->cancelledAt = new \DateTimeImmutable();
+        $this->cancelledAt = new DateTimeImmutable();
 
         foreach ($this->bookings->toArray() as $booking) {
             $this->removeBooking($booking); // orphanRemoval : le créneau est libre
@@ -251,7 +252,7 @@ class Practice implements EntityInterface
         return $this;
     }
 
-    public function getCreatedAt(): ?\DateTimeImmutable
+    public function getCreatedAt(): ?DateTimeImmutable
     {
         return $this->createdAt;
     }
@@ -364,11 +365,11 @@ class Practice implements EntityInterface
     /**
      * Jour de l'entraînement : celui de ses créneaux, ou celui mémorisé à l'annulation
      */
-    public function getDay(): ?\DateTimeImmutable
+    public function getDay(): ?DateTimeImmutable
     {
         $date = $this->getDate();
 
-        return $date !== null ? \DateTimeImmutable::createFromInterface($date->getDate()) : $this->cancelledOn;
+        return $date !== null ? DateTimeImmutable::createFromInterface($date->getDate()) : $this->cancelledOn;
     }
 
     /**
@@ -381,14 +382,14 @@ class Practice implements EntityInterface
         return $day === null ? null : Date::formatDay($day);
     }
 
-    public function startsAt(): ?\DateTimeImmutable
+    public function startsAt(): ?DateTimeImmutable
     {
         $slots = $this->getSlots();
 
         return $slots === [] ? null : $slots[0]->getStartsAt();
     }
 
-    public function endsAt(): ?\DateTimeImmutable
+    public function endsAt(): ?DateTimeImmutable
     {
         $end = null;
         foreach ($this->getSlots() as $slot) {

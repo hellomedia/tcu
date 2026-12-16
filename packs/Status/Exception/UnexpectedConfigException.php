@@ -2,6 +2,8 @@
 
 namespace Pack\Status\Exception;
 
-class UnexpectedConfigException extends \RuntimeException
+use RuntimeException;
+
+class UnexpectedConfigException extends RuntimeException
 {
 }

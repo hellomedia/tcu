@@ -3,6 +3,7 @@
 namespace App\Enum;
 
 use App\Enum\Trait\EnumUtilsTrait;
+use DateInterval;
 use Symfony\Contracts\Translation\TranslatableInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
@@ -22,13 +23,13 @@ enum SlotDuration: string implements TranslatableInterface
         return $this->value;
     }
 
-    public function toInterval(): \DateInterval
+    public function toInterval(): DateInterval
     {
         return match ($this) {
-            self::THIRTY_MINUTE => new \DateInterval('PT30M'),
-            self::ONE_HOUR => new \DateInterval('PT1H'),
-            self::ONE_HOUR_HALF => new \DateInterval('PT1H30M'),
-            self::TWO_HOURS => new \DateInterval('PT2H'),
+            self::THIRTY_MINUTE => new DateInterval('PT30M'),
+            self::ONE_HOUR => new DateInterval('PT1H'),
+            self::ONE_HOUR_HALF => new DateInterval('PT1H30M'),
+            self::TWO_HOURS => new DateInterval('PT2H'),
         };
     }
 
