@@ -57,7 +57,7 @@ class Date implements EntityInterface
     {
         $fmt = new IntlDateFormatter(
             locale: 'fr-FR',
-            pattern: 'EEEE dd/MM/YY'
+            pattern: 'EEEE dd/MM/yy'
         );
 
         return ucfirst($fmt->format($day));
