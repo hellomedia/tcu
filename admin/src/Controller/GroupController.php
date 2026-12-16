@@ -6,6 +6,8 @@ use Admin\Factory\MatchFactory;
 use App\Controller\BaseController;
 use App\Entity\Group;
 use App\Repository\GroupRepository;
+use App\Repository\MatchResultRepository;
+use App\Repository\PlayerRepository;
 use App\Service\SeasonContext;
 use Doctrine\ORM\EntityManagerInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminRoute;
@@ -15,7 +17,7 @@ use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 /**
- * Liste des poules de la saison sélectionnée (cartes avec les joueurs)
+ * Liste des poules de la saison sélectionnée (cartes avec les joueurs), classements des poules
  * Création / modification d'une poule : GroupCrudController
  * Matchs des poules : Planning\GroupController
  */
@@ -29,6 +31,29 @@ class GroupController extends BaseController
 
         return $this->render('@admin/group/index.html.twig', [
             'groups' => $repository->findBySeason($season),
+            'season' => $season,
+        ]);
+    }
+
+    /**
+     * Classements des poules de la saison sélectionnée : le tableau du site public, plus les sets et jeux
+     * gagnés-perdus. Les poules brouillon sont incluses (badge).
+     */
+    #[IsGranted('ROLE_EDITOR')]
+    #[AdminRoute('/groups/standings', name: 'groups_standings')]
+    public function standings(
+        GroupRepository $repository,
+        PlayerRepository $playerRepository,
+        MatchResultRepository $resultRepository,
+        SeasonContext $seasonContext,
+    ): Response {
+        $season = $seasonContext->getSelected();
+        $groups = $repository->findBySeason($season);
+
+        return $this->render('@admin/group/standings.html.twig', [
+            'groups' => $groups,
+            'standings' => $playerRepository->groupsStandings($groups),
+            'setsAndGames' => $resultRepository->groupsSetsAndGames($groups),
             'season' => $season,
         ]);
     }

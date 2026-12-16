@@ -1,17 +1,24 @@
 {#
-    Standings table of one poule (public poule card).
+    Standings table of one poule (public poule card, admin Classements page).
     vars:
       - group
       - standings: rows of PlayerRepository::groupsStandings() for this poule
       - me: Player to highlight (logged in player), or null
-    Styles: .players in interfacs/group/_styles.html.twig
+      - sets_and_games: sets and games won-lost of each player, rows of
+        MatchResultRepository::groupsSetsAndGames() for this poule, by player id (admin only; default: columns hidden)
+    Styles: .players in interfacs/group/_styles.html.twig (site), admin/templates/group/standings.html.twig (admin)
 #}
+{% set sets_and_games = sets_and_games ?? null %}
 <table class="table players">
     <tr>
         <th></th>
         <th></th>
         <th></th>
         <th><span class="short">Joués</span><span class="long">Matchs joués</span></th>
+        {% if sets_and_games is not null %}
+            <th title="gagnés-perdus">Sets</th>
+            <th title="gagnés-perdus">Jeux</th>
+        {% endif %}
         <th><span class="short">Pts</span><span class="long">Points</span></th>
     </tr>
     {% for row in standings %}
@@ -23,6 +30,11 @@
             </td>
             <td class="ranking">{{ row.player.ranking(group.season).value ?? '' }}</td>
             <td class="matchs-played">{{ row.matchsPlayed }}</td>
+            {% if sets_and_games is not null %}
+                {% set totals = sets_and_games[row.player.id] ?? {setsWon: 0, setsLost: 0, gamesWon: 0, gamesLost: 0} %}
+                <td class="sets">{{ totals.setsWon }}-{{ totals.setsLost }}</td>
+                <td class="games">{{ totals.gamesWon }}-{{ totals.gamesLost }}</td>
+            {% endif %}
             <td class="points">{{ row.points|points }}</td>
         </tr>
     {% endfor %}

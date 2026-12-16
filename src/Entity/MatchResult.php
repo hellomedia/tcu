@@ -211,6 +211,47 @@ class MatchResult
     }
 
     /**
+     * Finished sets won by a side (a set stopped when the time was over counts for neither side)
+     */
+    public function getSetsWon(Side $side): int
+    {
+        $won = 0;
+
+        foreach ($this->getSets() as [$a, $b]) {
+            $won += (int) ($side === Side::A ? self::isSetWon($a, $b) : self::isSetWon($b, $a));
+        }
+
+        return $won;
+    }
+
+    /**
+     * Games won by a side over all sets, unfinished ones included.
+     * A super tie-break (10/8) counts as one game for its winner, as usual.
+     */
+    public function getGamesWon(Side $side): int
+    {
+        $won = 0;
+
+        foreach ($this->getSets() as [$a, $b]) {
+            if (max($a, $b) > 7) {
+                [$a, $b] = [(int) ($a > $b), (int) ($b > $a)];
+            }
+            $won += $side === Side::A ? $a : $b;
+        }
+
+        return $won;
+    }
+
+    /**
+     * Whether the set is won by the side with $a games: at 6 games with 2 games ahead, or at 7 games
+     * (7/5, 7/6); also covers a super tie-break (10/8)
+     */
+    private static function isSetWon(int $a, int $b): bool
+    {
+        return $a > $b && $a >= 6 && ($a - $b >= 2 || $a === 7);
+    }
+
+    /**
      * @return array{float, float} points of A and B for a set
      */
     private static function setPoints(int $a, int $b): array
@@ -219,9 +260,7 @@ class MatchResult
             return array_reverse(self::setPoints($b, $a));
         }
 
-        // A leads or tied: a set is won at 6 games with 2 games ahead, or at 7 games (7/5, 7/6)
-        // (also covers a super tie-break, 10/8)
-        if ($a >= 6 && ($a - $b >= 2 || $a === 7)) {
+        if (self::isSetWon($a, $b)) {
             return [2.0, $a === 7 && $b === 6 ? 1.0 : 0.0];
         }
 

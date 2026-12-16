@@ -1,0 +1,61 @@
+{% extends '@admin/base.html.twig' %}
+
+{% block head_stylesheets %}
+    {{ parent() }}
+    {% include '@admin/group/_card_styles.html.twig' %}
+    <style>
+        /* standings table: interfacs/group/_standings.html.twig, shared with the public site */
+        .players {
+            width: 100%;
+            margin-bottom: 0;
+            th, td {
+                padding: 6px 4px;
+            }
+            .short {
+                display: none;
+            }
+            .rank {
+                width: 24px;
+                color: var(--text-muted);
+            }
+            th,
+            .ranking,
+            .matchs-played,
+            .sets,
+            .games,
+            .points {
+                text-align: center;
+                white-space: nowrap;
+            }
+            .ranking {
+                color: var(--text-muted);
+            }
+            .points {
+                font-weight: bold;
+            }
+        }
+    </style>
+{% endblock %}
+
+{% block content_title %}Classements - {{ season }}{% endblock %}
+
+{% block main %}
+
+    <div class="groups">
+        {% for group in groups %}
+            <div class="group" id="group-{{ group.id }}" style="--group-color: {{ group_color(group) }}">
+                <div class="group-header">
+                    <h4>{% include '@admin/group/_swatch.html.twig' %}{{ group }}{% if group.hidden %} <span class="badge badge-secondary" title="Visible seulement dans l'admin">Brouillon</span>{% endif %}</h4>
+                </div>
+                {% include 'interfacs/group/_standings.html.twig' with {
+                    standings: standings[group.id] ?? [],
+                    sets_and_games: setsAndGames[group.id] ?? [],
+                    me: null,
+                } %}
+            </div>
+        {% else %}
+            <p>Aucune poule pour cette saison.</p>
+        {% endfor %}
+    </div>
+
+{% endblock %}

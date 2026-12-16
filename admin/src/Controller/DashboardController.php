@@ -117,6 +117,8 @@ class DashboardController extends AbstractDashboardController
             ->setPermission('ROLE_EDITOR');
         yield MenuItem::linkToUrl('Poules', 'fa fa-group', $this->urlGenerator->generate('admin_groups'))
             ->setPermission('ROLE_EDITOR');
+        yield MenuItem::linkToUrl('Classements', 'fa fa-ranking-star', $this->urlGenerator->generate('admin_groups_standings'))
+            ->setPermission('ROLE_EDITOR');
         yield MenuItem::linkToUrl('Planning par poules', 'fa fa-calendar', $this->urlGenerator->generate('admin_planning_groups'))
             ->setPermission('ROLE_EDITOR');
         yield MenuItem::linkToUrl('Planning par dates', 'fa fa-calendar', $this->urlGenerator->generate('admin_planning'))
