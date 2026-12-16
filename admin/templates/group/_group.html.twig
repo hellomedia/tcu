@@ -11,15 +11,35 @@
     <div class="matchs">
         <h5>Matchs</h5>
         {% include '@admin/group/_matchs_warnings.html.twig' %}
-        {% for match in group.matchs %}
-            {% include '@admin/group/_match_row.html.twig' %}
-        {% else %}
+        {% for load in priority.overloaded[group.id] ?? [] %}
+            <div class="group-warning">
+                <span>⚠</span>
+                <span>{{ load.player }} : {{ load.toSchedule }} match{{ load.toSchedule > 1 ? 's' }} à programmer, {% if load.missingAnswers %}disponibilités à compléter{% else %}{{ load.capacity == 0 ? 'aucun' : load.capacity ~ ' au plus' }} selon ses disponibilités{% endif %}</span>
+            </div>
+        {% endfor %}
+        {# to schedule (fewest possible dates first), scheduled, played (by date): SchedulingPriority.
+           Without it (group redrawn after an action of its menu): same sections, in the poule's order #}
+        {% set sections = priority.sections[group.id] ?? {
+            toSchedule: []|merge(group.matchs|filter(m => m.result is null and m.booking is null)),
+            scheduled: []|merge(group.matchs|filter(m => m.result is null and m.booking is not null)),
+            played: []|merge(group.matchs|filter(m => m.result is not null)),
+        } %}
+        {% for key, label in {toSchedule: 'À programmer', scheduled: 'Programmés', played: 'Joués'} %}
+            {% set section_matchs = sections[key] %}
+            {% if section_matchs is not empty %}
+                <h6 class="matchs-section">{{ label }} <span class="matchs-section-count">{{ section_matchs|length }}</span></h6>
+                {% for match in section_matchs %}
+                    {% include '@admin/group/_match_row.html.twig' with {match_priority: priority.matchs[match.id] ?? null} %}
+                {% endfor %}
+            {% endif %}
+        {% endfor %}
+        {% if group.matchs is empty %}
             <form method="post" action="{{ path('admin_planning_group_generate_matchs', {'id': group.id}) }}">
                 <button type="submit" class="btn btn-primary">
                     Générer les matchs
                 </button>
                 <input type="hidden" name="token" value="{{ csrf_token('generate-matchs') }}" />
             </form>
-        {% endfor %}
+        {% endif %}
     </div>
 </div>

@@ -1,11 +1,18 @@
-{# One match of a group on the "Planning des poules" page; replaced by turbo streams after (un)scheduling #}
-<div class="match {{ match.booking ? 'scheduled' : 'unscheduled' }}" id="match-{{ match.id }}">
+{# One match of a group on the "Planning des poules" page; replaced by turbo streams after (un)scheduling
+   vars: match, match_priority (optional): dates left to schedule it, SchedulingPriority (not in the turbo streams) #}
+<div class="match {{ match.result ? 'played' : (match.booking ? 'scheduled' : 'unscheduled') }}" id="match-{{ match.id }}">
     <div class="match-label">
         {{ match }}
     </div>
     <div class="booking">
+        {% if match.result is not null %}
+            {# played: the score (side A first, as in the label), the slot on hover #}
+            <span class="match-score" title="{{ match.booking ?? '' }}">{% for set in match.result.sets %}{{ set[0] }}/{{ set[1] }}{{ not loop.last ? ' ' }}{% endfor %}</span>
+        {% endif %}
         {% if match.booking is not null %}
-            <span class="booking-label">{{ match.booking }}</span>
+            {% if match.result is null %}
+                <span class="booking-label">{{ match.booking }}</span>
+            {% endif %}
             <div class="match-actions hk-dropdown-container" data-controller="dropdown">
                 <button type="button"
                     class="hk-dropdown-button"
@@ -39,7 +46,18 @@
                     </div>
                 </div>
             </div>
-        {% else %}
+        {% elseif match.result is null %}
+            {% set match_priority = match_priority ?? null %}
+            {% if match_priority %}
+                {% set possible = match_priority.possible %}
+                {% set maybe = match_priority.maybe %}
+                <span class="match-dates {{ possible == 0 ? 'none' : (possible == 1 ? 'one') }}"
+                    title="{{ possible }} date{{ possible > 1 ? 's' }} avec un terrain libre où tous les joueurs sont disponibles{% if maybe %}, {{ maybe }} de plus si des disponibilités non renseignées le permettent{% endif %}"
+                >
+                    {%- if possible == 0 %}✕ aucune date possible{% elseif possible == 1 %}! 1 date possible{% else %}{{ possible }} dates possibles{% endif -%}
+                    {%- if maybe %} <span class="match-dates-maybe">+ {{ maybe }} date{{ maybe > 1 ? 's' }} peut-être possible{{ maybe > 1 ? 's' }}</span>{% endif -%}
+                </span>
+            {% endif %}
             <a class="btn btn-default"
                 href="{{ path('admin_match_add_booking', {'id': match.id}) }}"
                 data-action="modal-remote-form#open"

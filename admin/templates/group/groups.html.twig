@@ -64,6 +64,38 @@
             gap: 30px;
             min-height: 32px;
         }
+        .matchs-section {
+            margin: 10px 0 0;
+            font-size: 0.875rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            color: #4b5563;
+            .matchs-section-count {
+                font-weight: normal;
+                color: var(--text-muted);
+            }
+        }
+        /* dates left to schedule a match: colour and symbol (✕ none, ! one), see SchedulingPriority */
+        .match-dates {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            &.one {
+                color: #b45309;
+                font-weight: 600;
+            }
+            &.none {
+                color: #b91c1c;
+                font-weight: 600;
+            }
+            .match-dates-maybe {
+                color: var(--text-muted);
+                font-weight: normal;
+            }
+        }
+        .match-score {
+            font-variant-numeric: tabular-nums;
+        }
         .booking {
             display: flex;
             align-items: center;

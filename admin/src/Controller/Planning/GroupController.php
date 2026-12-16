@@ -6,6 +6,7 @@ use Admin\Factory\MatchFactory;
 use App\Controller\BaseController;
 use App\Entity\Group;
 use App\Repository\GroupRepository;
+use App\Service\SchedulingPriority;
 use App\Service\SeasonContext;
 use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminRoute;
 use Symfony\Component\HttpFoundation\Response;
@@ -15,7 +16,7 @@ use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
 class GroupController extends BaseController
 {
     #[AdminRoute('/planning/groups', name: 'planning_groups')]
-    public function groups(GroupRepository $repository, SeasonContext $seasonContext): Response
+    public function groups(GroupRepository $repository, SeasonContext $seasonContext, SchedulingPriority $schedulingPriority): Response
     {
         $season = $seasonContext->getSelected();
         $groups = $repository->findBySeason($season);
@@ -24,6 +25,8 @@ class GroupController extends BaseController
         return $this->render('@admin/group/groups.html.twig', [
             'groups' => $groups,
             'season' => $season,
+            // matchs to schedule first: SchedulingPriority
+            'priority' => $season !== null ? $schedulingPriority->forGroups($season, $groups) : null,
         ]);
     }
 
