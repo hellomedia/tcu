@@ -1,0 +1,29 @@
+{#
+    Standings table of one poule (public poule card).
+    vars:
+      - group
+      - standings: rows of PlayerRepository::groupsStandings() for this poule
+      - me: Player to highlight (logged in player), or null
+    Styles: .players in interfacs/group/_styles.html.twig
+#}
+<table class="table players">
+    <tr>
+        <th></th>
+        <th></th>
+        <th></th>
+        <th><span class="short">Joués</span><span class="long">Matchs joués</span></th>
+        <th><span class="short">Pts</span><span class="long">Points</span></th>
+    </tr>
+    {% for row in standings %}
+        <tr class="{{ row.player == me ? 'me' }}">
+            <td class="rank">{{ loop.index }}.</td>
+            <td class="player">
+                <span class="nowrap">{{ row.player.firstname }}</span>
+                <span class="nowrap">{{ row.player.lastname }}</span>
+            </td>
+            <td class="ranking">{{ row.player.ranking(group.season).value ?? '' }}</td>
+            <td class="matchs-played">{{ row.matchsPlayed }}</td>
+            <td class="points">{{ row.points|points }}</td>
+        </tr>
+    {% endfor %}
+</table>

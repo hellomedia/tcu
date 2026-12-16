@@ -29,27 +29,7 @@
             <a class="group-planning-link" href="{{ path('interfacs_planning', {poule: group.id}) }}">Voir au planning</a>
         {% endif %}
     </div>
-    <table class="table players">
-        <tr>
-            <th></th>
-            <th></th>
-            <th></th>
-            <th><span class="short">Joués</span><span class="long">Matchs joués</span></th>
-            <th><span class="short">Pts</span><span class="long">Points</span></th>
-        </tr>
-        {% for row in standings %}
-            <tr class="{{ row.player == me ? 'me' }}">
-                <td class="rank">{{ loop.index }}.</td>
-                <td class="player">
-                    <span class="nowrap">{{ row.player.firstname }}</span>
-                    <span class="nowrap">{{ row.player.lastname }}</span>
-                </td>
-                <td class="ranking">{{ row.player.ranking(group.season).value ?? '' }}</td>
-                <td class="matchs-played">{{ row.matchsPlayed }}</td>
-                <td class="points">{{ row.points|points }}</td>
-            </tr>
-        {% endfor %}
-    </table>
+    {% include 'interfacs/group/_standings.html.twig' %}
     {% if (collapse_matchs ?? false) and group_dates is not empty %}
         <details class="group-matchs">
             <summary>Matchs ({{ group_dates|reduce((count, date) => count + date.matchsByGroup(group)|length, 0) }})</summary>
