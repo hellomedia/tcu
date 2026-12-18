@@ -1,6 +1,6 @@
 #!/bin/sh
 
-# Deploy pack: identical in every project, reference copy in claude-shared/packs/Deploy.
+# Identical in every project, reference copy in shared packs/Deploy.
 # Everything project-specific lives in bin/deploy.conf (see deploy.conf.dist and the README).
 #
 # Deploy to live:
@@ -17,9 +17,10 @@
 #
 # If deployment breaks the site, roll back by activating the previous release:
 #
-#     $ ssh <DEPLOY_USER>@<HOST> doas <ACTIVATE_SCRIPT> live <YEAR><MONTH><DATE>-<HOUR><MINUTE><SECOND>
+#     $ ssh <DEPLOY_USER>@<HOST> doas <ACTIVATE_SCRIPT> <PROJECT> live <YEAR><MONTH><DATE>-<HOUR><MINUTE><SECOND>
 #
-#     (releases are in <REMOTE_ROOT>/<track>/releases/)
+#     (releases are in <REMOTE_ROOT>/<track>/releases/; the activate script prints this command
+#     with the previous release at the end of each deploy)
 
 
 set -e
@@ -54,10 +55,18 @@ REPO=
 HOST=hopia.hellokot.be
 DEPLOY_USER=deploy
 BRANCH=main
-# Server layout. Empty here because the defaults use PROJECT, known only once bin/deploy.conf is
-# read: /data/$PROJECT/www and /data/$PROJECT/activate-release.sh, set right after it
+# Server layout. Empty here because the default uses PROJECT, known only once bin/deploy.conf is
+# read: /data/$PROJECT/www, set right after it
 REMOTE_ROOT=
-ACTIVATE_SCRIPT=
+# Activation on the server: activate-release shared by every project
+ACTIVATE_SCRIPT=/usr/local/sbin/activate-release.sh
+# What activate-release does, written into the release (.activate-release.conf, see
+# release_settings below). JAIL empty = PROJECT, set after reading bin/deploy.conf
+JAIL=
+WORKERS=false
+# app:stats:create after the migrations
+STATS=false
+SHARED_DIRS="var/sessions var/log public/media/cache public/uploads"
 # Live: always APP_ENV=prod, without dev dependencies
 LIVE_DATA_FIXTURES=false
 # Staging track (bin/deploy.sh --track=staging): always APP_ENV=staging. To make staging behave
@@ -93,8 +102,34 @@ build () {
         build_run "mkdir -p var/minify && cp $MINIFY_BINARY var/minify"
     fi
 
-    build_run "APP_ENV=$BUILD_APP_ENV bin/console asset-map:compile"
+    # cache:warmup before asset-map:compile: Symfony UX Translator dumps its JS translations into
+    # var/translations on warmup, and assets/translator.js imports them. Harmless without it.
+    # https://symfony.com/bundles/ux-translator/current/index.html
     build_run "APP_ENV=$BUILD_APP_ENV bin/console cache:warmup"
+    build_run "APP_ENV=$BUILD_APP_ENV bin/console asset-map:compile"
+}
+
+# Default lint, run on the build after build () and dump-autoload: the release's own env (prod or
+# staging), its dependencies (with or without dev) and its final autoloader, so a template using a
+# dev-only Twig function or a class missing from the classmap fails here, before the final sync
+# and the activation. Folders that don't exist are skipped. A project with other paths (or a second
+# kernel) defines its own lint () in bin/deploy.conf.
+# The server only lints what depends on it: the container with its env vars (activate-release).
+# https://symfony.com/doc/current/templates.html#linting-twig-templates
+# https://symfony.com/doc/current/translation.html#translation-linting
+lint () {
+    build_run "APP_ENV=$BUILD_APP_ENV bin/console lint:container"
+    yaml_paths=config
+    if [ -d translations ]; then
+        yaml_paths="$yaml_paths translations"
+    fi
+    build_run "APP_ENV=$BUILD_APP_ENV bin/console lint:yaml $yaml_paths --parse-tags"
+    if [ -d templates ]; then
+        build_run "APP_ENV=$BUILD_APP_ENV bin/console lint:twig templates"
+    fi
+    if [ -d translations ]; then
+        build_run "APP_ENV=$BUILD_APP_ENV bin/console lint:translations"
+    fi
 }
 
 if [ ! -f "$CONF" ]; then
@@ -111,9 +146,18 @@ for var in PROJECT REPO HOST; do
     fi
 done
 
-# Server layout : set after reading PROJECT from $CONF above
+# Server layout and jail: set after reading PROJECT from $CONF above
 REMOTE_ROOT=${REMOTE_ROOT:-/data/$PROJECT/www}
-ACTIVATE_SCRIPT=${ACTIVATE_SCRIPT:-/data/$PROJECT/activate-release.sh}
+JAIL=${JAIL:-$PROJECT}
+
+# activate-release refuses anything else, but only once the build is over: check now
+for var in WORKERS STATS; do
+    eval "value=\${$var}"
+    case $value in
+        true|false) ;;
+        *) echo "$var must be true or false in $CONF"; exit 1 ;;
+    esac
+done
 
 
 # Track
@@ -143,8 +187,10 @@ esac
 
 if [ "$DEV_DEPENDENCIES" = true ]; then
     COMPOSER_INSTALL_ARGS="--no-scripts"
+    DUMP_AUTOLOAD_ARGS=""
 else
     COMPOSER_INSTALL_ARGS="--no-scripts --no-dev"
+    DUMP_AUTOLOAD_ARGS="--no-dev"
 fi
 
 RELEASE_NAME=$(date +"%Y%m%d-%H%M%S")
@@ -247,6 +293,41 @@ local_clone () {
     )
 }
 
+# Settings for activate-release, written into the release: activating it again later (rollback)
+# replays them as they were. Plain KEY=value lines, one per shared folder. APP_ENV: the build's,
+# activate-release checks that the server's .env.local sets the same.
+# activate-release runs as root, so it parses this file instead of sourcing it.
+release_settings () {
+    # PHP of the build, major.minor (8.5): activate-release refuses a server running another one.
+    # Patch versions don't matter. tr: docker compose exec may end lines with \r
+    build_php=$(build_run "php -r 'echo PHP_VERSION;'" | tr -d '\r' | cut -d. -f1,2)
+    case $build_php in
+        [0-9]*.[0-9]*) ;;
+        *) echo "Could not read the build's PHP version"; exit 1 ;;
+    esac
+    {
+        echo "# Written by bin/deploy.sh, read by activate-release on the server"
+        echo "TRACK=$TRACK"
+        echo "APP_ENV=$BUILD_APP_ENV"
+        echo "PHP_VERSION=$build_php"
+        echo "JAIL=$JAIL"
+        echo "WORKERS=$WORKERS"
+        echo "STATS=$STATS"
+        for dir in $SHARED_DIRS; do
+            echo "SHARED_DIR=$dir"
+        done
+    } > .activate-release.conf
+}
+
+# Optimized autoloader, with the same dev dependencies as composer install. Done here rather than
+# on the server, where composer install and dump-autoload used to run again: vendor/ reaches the
+# server as built (rsync --delete), and the generated files hold no absolute path (all relative to
+# __DIR__, checked 2026-12-17). Only exception, dev-only: phpstan/extension-installer's
+# GeneratedConfig.php keeps the build path (nobody runs phpstan on the server).
+dump_autoload () {
+    build_run "$COMPOSER dump-autoload --classmap-authoritative $DUMP_AUTOLOAD_ARGS"
+}
+
 remote_init_dir () {
     ssh "$DEPLOY_USER@$HOST" "sh -c \"mkdir -p $DEST && chmod 755 $DEST && ( cd $PREFIX/current-release && find ./ \! -path './var/cache/*' | pax -pp -rw $DEST ) || true $RM_FIXTURE_IMAGES\""
 }
@@ -263,7 +344,7 @@ rsync_local () {
 }
 
 remote_activate () {
-    if ! ssh -t "$DEPLOY_USER@$HOST" "doas $ACTIVATE_SCRIPT $TRACK \"$(basename $DEST)\""; then
+    if ! ssh -t "$DEPLOY_USER@$HOST" "doas $ACTIVATE_SCRIPT $PROJECT $TRACK \"$(basename $DEST)\""; then
         exit 1
     fi
 }
@@ -289,8 +370,11 @@ wait
 (
     cd "$TMP_REPO"
 
+    release_settings
     rsync_local
     build
+    dump_autoload
+    lint
     check_data_fixtures
     wait
     rsync_local --delete
