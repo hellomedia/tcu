@@ -17,7 +17,7 @@ differs per project lives in the project's `config/packages/pack_status.yaml` an
 | `/_check/database` | connection (blocking), connection slots < 80%, PostGIS, writes to every doctrine queue | yes |
 | `/_check/messenger/consumer` | a test message is handled by a worker within 10 s | yes |
 | `/_check/{group}` | a project's own group (see "Project checks") | if useful |
-| `/_check/messenger/email` | queues a real test email (`pack_status.test_email`) | no, by hand |
+| `/_check/messenger/email` | queues a real test email (`pack_status.test_email`), in the project's email layout with `template` | no, by hand |
 | `/_check/messenger/error` | queues a message that fails (retries, failed queue, Sentry) | no, by hand |
 | `/_check/sentry` | logs an error and throws, to see both reach Sentry | no, by hand |
 | `/_check/oom` | memory exhaustion, once its loop is uncommented | no, by hand |
@@ -78,7 +78,11 @@ two bundles with the same config key override each other silently. Route names (
        # required with messenger:
        messenger_transport: async                 # the transport the test messages go through
        test_email: { from: 'postmaster@example.com', to: 'dev@example.com' }
+       # optional in test_email, `template: 'email/test.html.twig'`: the project's own HTML template, so the test
+       # email also shows its layout. Default: the pack's plain text
    ```
+   The template is rendered in the worker, with `content` (the subject) as only variable: it cannot use what the
+   project's own mailer adds to its emails (`siteName`...).
 6. With messenger: a migration creates the `test_message_log` table (`TestMessageLog`; without
    doctrine `auto_mapping`, map the bundle: `mappings: { PackStatusBundle: ~ }`).
 7. Smoke test: exclude the paths that fail by design outside prod

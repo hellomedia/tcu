@@ -19,7 +19,7 @@ use Symfony\Component\Messenger\Stamp\TransportNamesStamp;
 class SendTestEmailCommand extends Command
 {
     /**
-     * @param array{from: string, to: string} $testEmail
+     * @param array{from: string, to: string, template: ?string} $testEmail
      */
     public function __construct(
         private MessageBusInterface $bus,

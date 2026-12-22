@@ -64,6 +64,10 @@ final class PackStatusBundle extends AbstractBundle
                     ->children()
                         ->scalarNode('from')->isRequired()->cannotBeEmpty()->end()
                         ->scalarNode('to')->isRequired()->cannotBeEmpty()->end()
+                        ->scalarNode('template')
+                            ->info("the project's own HTML template, to test its email layout too; null for the pack's plain text")
+                            ->defaultNull()
+                        ->end()
                     ->end()
                 ->end()
             ->end();

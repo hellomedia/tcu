@@ -1,9 +1,10 @@
+{# Sent by /_check/messenger/email and pack:status:test-email (config/packages/pack_status.yaml) #}
 {% extends "email/layout/template.html.twig" %}
 
 {% block title %}
 
     {% include "email/includes/_title.html.twig" with {
-        title: 'test.title'|trans(domain='email', locale=language)
+        title: 'Email de test'
     } %}
 
 {% endblock %}
@@ -13,7 +14,7 @@
     {% embed "email/includes/_paragraph.html.twig" %}
 
         {% block text %}
-            Test email content Test email content Test email content Test email content
+            Cet email vérifie la file d'attente, l'envoi et la mise en page de nos emails.
         {% endblock %}
 
     {% endembed %}
@@ -22,8 +23,8 @@
 {% block button %}
 
     {% include "email/includes/_button.html.twig" with {
-            url: 'https://www.kotmarket.be',
-            label: 'test.button_label'|trans(domain='email', locale=language) 
+            url: url('homepage'),
+            label: 'Voir le site'
         }
     %}
 

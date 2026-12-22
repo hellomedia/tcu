@@ -20,7 +20,7 @@ use Symfony\Component\Routing\Attribute\Route;
 class MessengerCheckController extends AbstractController
 {
     /**
-     * @param array{from: string, to: string} $testEmail
+     * @param array{from: string, to: string, template: ?string} $testEmail
      */
     public function __construct(
         private MessageBusInterface $bus,

@@ -25,3 +25,4 @@ pack_status:
     test_email:
         from: 'postmaster@%email_domain%'
         to: 'nicolas.sauveur@gmail.com'
+        template: 'email/test.html.twig' # shows our email layout too

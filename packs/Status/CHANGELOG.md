@@ -3,6 +3,8 @@
 Newest first. One line per change to the pack: date, project it was made in, what changed, and
 whether the other projects need to do something when they update (new parameter, migration...).
 
+- 2026-12-22 (tcu) New optional `test_email.template`: the test email uses the project's own HTML template, to test its
+  layout too. Nothing to do in the other projects: without it, plain text as before.
 - 2026-12-22 (tcu) `OpCacheStatus::getScriptStatusRows()`: `$dirs` initialised, it was undefined when OPcache has no
   cached script (fix tcu had made before adopting the shared pack). Nothing to do in the other projects.
 - 2026-11-28 (kotmarket) Shared pack: generic `/_check/{group}` endpoints made of tagged checks

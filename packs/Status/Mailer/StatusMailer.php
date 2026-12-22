@@ -9,7 +9,7 @@ use Symfony\Component\Mailer\MailerInterface;
 class StatusMailer
 {
     /**
-     * @param array{from: string, to: string} $testEmail
+     * @param array{from: string, to: string, template: ?string} $testEmail
      */
     public function __construct(
         private MailerInterface $mailer,
@@ -24,9 +24,15 @@ class StatusMailer
             ->from($this->testEmail['from'])
             ->to($recipient)
             ->subject($subject)
-            ->textTemplate('@PackStatus/email/test_email.txt.twig')
             ->context(['content' => $subject])
         ;
+
+        // the project's template (its layout gets tested too), or the pack's plain text
+        if ($this->testEmail['template'] !== null) {
+            $email->htmlTemplate($this->testEmail['template']);
+        } else {
+            $email->textTemplate('@PackStatus/email/test_email.txt.twig');
+        }
 
         $this->mailer->send($email);
     }

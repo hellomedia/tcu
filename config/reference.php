@@ -1648,6 +1648,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     test_email?: array{ // /_check/messenger/email and pack:status:test-email (required with messenger)
  *         from?: scalar|Param|null,
  *         to?: scalar|Param|null,
+ *         template?: scalar|Param|null, // the project's own HTML template, to test its email layout too; null for the pack's plain text // Default: null
  *     },
  * }
  * @psalm-type DamaDoctrineTestConfig = array{
