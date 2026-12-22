@@ -2,12 +2,12 @@
 
 namespace Pack\Status\Message;
 
-use App\Message\Interface\LowPriorityMessageInterface;
-
 /**
- * See MessengerTestController.php
+ * Sends a real email from a worker: see MessengerCheckController::checkEmail()
+ * and the pack:status:test-email command. Dispatched with a TransportNamesStamp
+ * (pack_status.messenger_transport), so it needs no routing.
  */
-final class TestEmail implements LowPriorityMessageInterface
+final class TestEmail
 {
     public function __construct(
         private string $recipient,

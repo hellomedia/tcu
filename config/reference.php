@@ -1638,6 +1638,18 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         },
  *     },
  * }
+ * @psalm-type PackStatusConfig = array{
+ *     php_ini?: array<string, scalar|Param|null>,
+ *     php_extensions?: list<scalar|Param|null>,
+ *     heic?: bool|Param, // /_check/php: the upload forms accept HEIC, ImageMagick must decode it // Default: false
+ *     opcache_ini?: array<string, scalar|Param|null>,
+ *     opcache_preload?: scalar|Param|null, // /_check/opcache: preload script relative to the project dir ('/config/preload.php'), '' for none // Default: ""
+ *     messenger_transport?: scalar|Param|null, // /_check/messenger/*: the transport the test messages go through (required with messenger) // Default: null
+ *     test_email?: array{ // /_check/messenger/email and pack:status:test-email (required with messenger)
+ *         from?: scalar|Param|null,
+ *         to?: scalar|Param|null,
+ *     },
+ * }
  * @psalm-type DamaDoctrineTestConfig = array{
  *     enable_static_connection?: mixed, // Default: true
  *     enable_static_meta_data_cache?: bool|Param, // Default: true
@@ -1660,6 +1672,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     symfonycasts_verify_email?: SymfonycastsVerifyEmailConfig,
  *     twig_extra?: TwigExtraConfig,
  *     ux_icons?: UxIconsConfig,
+ *     pack_status?: PackStatusConfig,
  *     "when@dev"?: array{
  *         imports?: ImportsConfig,
  *         parameters?: ParametersConfig,
@@ -1680,6 +1693,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         web_profiler?: WebProfilerConfig,
  *         ux_icons?: UxIconsConfig,
  *         sentry?: SentryConfig,
+ *         pack_status?: PackStatusConfig,
  *     },
  *     "when@prod"?: array{
  *         imports?: ImportsConfig,
@@ -1698,6 +1712,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         twig_extra?: TwigExtraConfig,
  *         ux_icons?: UxIconsConfig,
  *         sentry?: SentryConfig,
+ *         pack_status?: PackStatusConfig,
  *     },
  *     "when@test"?: array{
  *         imports?: ImportsConfig,
@@ -1716,6 +1731,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         twig_extra?: TwigExtraConfig,
  *         web_profiler?: WebProfilerConfig,
  *         ux_icons?: UxIconsConfig,
+ *         pack_status?: PackStatusConfig,
  *         dama_doctrine_test?: DamaDoctrineTestConfig,
  *     },
  *     ...<string, ExtensionType|array{ // extra keys must follow the when@%env% pattern or match an extension alias

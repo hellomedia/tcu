@@ -2,26 +2,24 @@
 
 namespace Pack\Status\MessageHandler;
 
-use Doctrine\ORM\EntityManager;
 use Pack\Status\Mailer\StatusMailer;
 use Pack\Status\Message\TestEmail;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 
 /**
- * See MessengerTestController.php
+ * See MessengerCheckController::checkEmail()
  */
 #[AsMessageHandler()]
 final class TestEmailHandler
 {
     public function __construct(
         private StatusMailer $mailer,
-        private EntityManager $entityManager,
     ) {
     }
 
-    public function __invoke(TestEmail $message)
+    public function __invoke(TestEmail $message): void
     {
-        $this->mailer->sendTestHtmlEmail(
+        $this->mailer->sendTestEmail(
             recipient: $message->getRecipient(),
             subject: $message->getSubject()
         );

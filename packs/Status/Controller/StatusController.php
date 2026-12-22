@@ -2,15 +2,17 @@
 
 namespace Pack\Status\Controller;
 
-use App\Controller\BaseController;
 use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminRoute;
 use Pack\Status\Chart\OpCacheChartProvider;
 use Pack\Status\Chart\RealpathCacheChartProvider;
 use Pack\Status\Model\OpCacheStatus;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 
+// Admin routes (EasyAdmin 5): only generated for the controlroom dashboard, so they run inside the
+// admin context and are host-restricted to the controlroom. Final names: controlroom_status_*.
 #[AdminRoute('/status', name: 'status')]
-class StatusController extends BaseController
+class StatusController extends AbstractController
 {
     #[AdminRoute('/opcache', name: 'opcache')]
     public function opcache(OpCacheChartProvider $charts): Response
@@ -22,7 +24,7 @@ class StatusController extends BaseController
         $hitsChart = $charts->getHitsChart($opCache);
         $restartsChart = $charts->getRestartsChart($opCache);
 
-        return $this->render('@status/opcache.html.twig', [
+        return $this->render('@PackStatus/opcache.html.twig', [
             'opcache' => $opCache,
             'memory_chart' => $memoryChart,
             'keys_chart' => $keysChart,
@@ -36,7 +38,7 @@ class StatusController extends BaseController
     {
         $realpathChart = $charts->getRealpathCacheChart();
 
-        return $this->render('@status/realpath_cache.html.twig', [
+        return $this->render('@PackStatus/realpath_cache.html.twig', [
             'realpath_chart' => $realpathChart,
         ]);
     }
@@ -49,7 +51,7 @@ class StatusController extends BaseController
         $phpinfo = ob_get_contents();
         ob_end_clean();
 
-        return $this->render('@status/phpinfo.html.twig', [
+        return $this->render('@PackStatus/phpinfo.html.twig', [
             'phpinfo' => $phpinfo,
         ]);
     }

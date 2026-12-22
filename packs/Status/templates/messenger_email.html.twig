@@ -1,0 +1,17 @@
+{% extends '@PackStatus/ok.html.twig' %}
+
+{% block status %}Queued{% endblock %}
+
+{% block summary %}Test email queued{% endblock %}
+
+{% block details %}
+    <div class="check__details">
+        {% if app.environment == 'dev' %}
+            <p>No worker runs in dev, the queues are synchronous: the email was already sent during this request (see the mailer panel of the profiler).</p>
+        {% else %}
+            <p>A <code>TestEmail</code> message went into the <code>{{ transport }}</code> queue. A worker picks it up and sends a real email through this site's mailer.</p>
+            <p>Within a minute, an email with the subject "test messenger queue" should reach <code>{{ recipient }}</code> (<code>pack_status.test_email</code> parameter).</p>
+            <p>Nothing arrives? <a href="{{ path('messenger_check_consumer') }}">/_check/messenger/consumer</a> tells whether the workers are consuming. If they are, the mailer is at fault: look at Postmark and at the failed queue (<code>messenger:failed:show</code>).</p>
+        {% endif %}
+    </div>
+{% endblock %}

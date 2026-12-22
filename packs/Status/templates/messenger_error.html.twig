@@ -1,0 +1,18 @@
+{% extends '@PackStatus/ok.html.twig' %}
+
+{#
+    Never rendered in dev: the queues are synchronous there, so the handler
+    throws during the request and the visit ends on the exception page.
+#}
+
+{% block status %}Queued{% endblock %}
+
+{% block summary %}Failing test message queued{% endblock %}
+
+{% block details %}
+    <div class="check__details">
+        <p>A <code>TestError</code> message went into the <code>{{ transport }}</code> queue. Its handler throws on purpose, to check what happens to a message that fails.</p>
+        <p>Expected: the worker retries it as the <code>retry_strategy</code> of <code>{{ transport }}</code> says (<code>config/packages/messenger.yaml</code>, per environment), then moves it to the failed queue.</p>
+        <p>Sentry reports the exception ("This is a test exception throw inside the queue"). Once in the failed queue, <code>messenger:failed:show</code> lists it and <code>messenger:failed:remove</code> clears it.</p>
+    </div>
+{% endblock %}

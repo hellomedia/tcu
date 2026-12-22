@@ -3,7 +3,7 @@
 namespace Pack\Status\MessageHandler;
 
 use DateTimeImmutable;
-use Doctrine\ORM\EntityManager;
+use Doctrine\ORM\EntityManagerInterface;
 use Pack\Status\Entity\TestMessageLog;
 use Pack\Status\Message\TestMessage;
 use Psr\Log\LoggerInterface;
@@ -14,19 +14,19 @@ use Symfony\Component\Messenger\Attribute\AsMessageHandler;
  * Tests if messages in the queue are being consumed,
  * in a way that can be monitored automatically
  * ie: we create or update TestMessageLogs - which can then be checked.
- * See MessengerCheckController::checkConsumer()
+ * See ConsumerCheck
  */
 #[AsMessageHandler()]
 final class TestMessageHandler
 {
     public function __construct(
-        private EntityManager $entityManager,
+        private EntityManagerInterface $entityManager,
         #[Target('messenger_audit')]
         private LoggerInterface $messengerAuditLogger,
     ) {
     }
 
-    public function __invoke(TestMessage $message)
+    public function __invoke(TestMessage $message): void
     {
         $testMessageLogs = $this->entityManager->getRepository(TestMessageLog::class)->findBy(
             criteria: [],

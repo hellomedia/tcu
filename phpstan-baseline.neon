@@ -391,60 +391,6 @@ parameters:
 			path: packs/Security/UserProvider.php
 
 		-
-			message: '#^Method Pack\\Status\\Controller\\OpcacheStatusController\:\:checkOpcache\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: packs/Status/Controller/OpcacheStatusController.php
-
-		-
-			message: '#^Property Pack\\Status\\Controller\\OpcacheStatusController\:\:\$environment is never read, only written\.$#'
-			identifier: property.onlyWritten
-			count: 1
-			path: packs/Status/Controller/OpcacheStatusController.php
-
-		-
-			message: '#^Property Pack\\Status\\Controller\\OpcacheStatusController\:\:\$issues type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: packs/Status/Controller/OpcacheStatusController.php
-
-		-
-			message: '#^Ternary operator condition is always false\.$#'
-			identifier: ternary.alwaysFalse
-			count: 1
-			path: packs/Status/Controller/OpcacheStatusController.php
-
-		-
-			message: '#^Match expression does not handle remaining value\: string$#'
-			identifier: match.unhandled
-			count: 1
-			path: packs/Status/Controller/PhpStatusController.php
-
-		-
-			message: '#^Method Pack\\Status\\Controller\\PhpStatusController\:\:checkPhpConfig\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: packs/Status/Controller/PhpStatusController.php
-
-		-
-			message: '#^Property Pack\\Status\\Controller\\PhpStatusController\:\:\$environment is never read, only written\.$#'
-			identifier: property.onlyWritten
-			count: 1
-			path: packs/Status/Controller/PhpStatusController.php
-
-		-
-			message: '#^Property Pack\\Status\\Controller\\PhpStatusController\:\:\$issues type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: packs/Status/Controller/PhpStatusController.php
-
-		-
-			message: '#^Property Pack\\Status\\Controller\\PhpStatusController\:\:\$projectDir is never read, only written\.$#'
-			identifier: property.onlyWritten
-			count: 1
-			path: packs/Status/Controller/PhpStatusController.php
-
-		-
 			message: '#^Method Pack\\Status\\Controller\\SentryCheckController\:\:checkSentryLogging\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
@@ -457,36 +403,6 @@ parameters:
 			path: packs/Status/Entity/TestMessageLog.php
 
 		-
-			message: '#^Method Pack\\Status\\Mailer\\StatusMailer\:\:sendTestEmail\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: packs/Status/Mailer/StatusMailer.php
-
-		-
-			message: '#^Method Pack\\Status\\Mailer\\StatusMailer\:\:sendTestHtmlEmail\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: packs/Status/Mailer/StatusMailer.php
-
-		-
-			message: '#^Method Pack\\Status\\MessageHandler\\TestEmailHandler\:\:__invoke\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: packs/Status/MessageHandler/TestEmailHandler.php
-
-		-
-			message: '#^Property Pack\\Status\\MessageHandler\\TestEmailHandler\:\:\$entityManager is never read, only written\.$#'
-			identifier: property.onlyWritten
-			count: 1
-			path: packs/Status/MessageHandler/TestEmailHandler.php
-
-		-
-			message: '#^Method Pack\\Status\\MessageHandler\\TestErrorHandler\:\:__invoke\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: packs/Status/MessageHandler/TestErrorHandler.php
-
-		-
 			message: '#^Call to function assert\(\) with true will always evaluate to true\.$#'
 			identifier: function.alreadyNarrowedType
 			count: 1
@@ -495,12 +411,6 @@ parameters:
 		-
 			message: '#^Instanceof between Pack\\Status\\Entity\\TestMessageLog and Pack\\Status\\Entity\\TestMessageLog will always evaluate to true\.$#'
 			identifier: instanceof.alwaysTrue
-			count: 1
-			path: packs/Status/MessageHandler/TestMessageHandler.php
-
-		-
-			message: '#^Method Pack\\Status\\MessageHandler\\TestMessageHandler\:\:__invoke\(\) has no return type specified\.$#'
-			identifier: missingType.return
 			count: 1
 			path: packs/Status/MessageHandler/TestMessageHandler.php
 
@@ -603,12 +513,6 @@ parameters:
 		-
 			message: '#^Property Pack\\Status\\Model\\OpCacheStatus\:\:\$status has no type specified\.$#'
 			identifier: missingType.property
-			count: 1
-			path: packs/Status/Model/OpCacheStatus.php
-
-		-
-			message: '#^Strict comparison using \=\=\= between true and true will always evaluate to true\.$#'
-			identifier: identical.alwaysTrue
 			count: 1
 			path: packs/Status/Model/OpCacheStatus.php
 

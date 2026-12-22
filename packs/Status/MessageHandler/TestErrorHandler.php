@@ -7,16 +7,12 @@ use Pack\Status\Message\TestError;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 
 /**
- * See MessengerTestController.php
+ * See MessengerCheckController::checkError()
  */
 #[AsMessageHandler()]
 final class TestErrorHandler
 {
-    public function __construct(
-    ) {
-    }
-
-    public function __invoke(TestError $message)
+    public function __invoke(TestError $message): void
     {
         throw new Exception('This is a test exception throw inside the queue');
     }

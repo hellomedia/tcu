@@ -1,0 +1,104 @@
+<?php
+
+namespace Pack\Status;
+
+use Doctrine\ORM\EntityManagerInterface;
+use LogicException;
+use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
+use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
+use Symfony\Component\HttpKernel\Bundle\AbstractBundle;
+use Symfony\Component\Mailer\MailerInterface;
+use Symfony\Component\Messenger\MessageBusInterface;
+
+/**
+ * The Status pack as a bundle, so a project configures it under a `pack_status:` key
+ * (config/packages/pack_status.yaml, validated: `bin/console config:dump-reference pack_status`)
+ * and gets its services, its templates (@Status) and its entity on its own.
+ *
+ * https://symfony.com/doc/current/bundles/configuration.html
+ */
+final class PackStatusBundle extends AbstractBundle
+{
+    protected string $extensionAlias = 'pack_status'; // prefixed, like every pack: a Security pack would collide with security:
+
+    public function getPath(): string
+    {
+        return __DIR__; // flat pack layout, not the bundle default (class in src/, resources one level up)
+    }
+
+    public function configure(DefinitionConfigurator $definition): void
+    {
+        $definition->rootNode()
+            ->children()
+                ->arrayNode('php_ini')
+                    ->info('/_check/php: expected php.ini values (sizes compare in bytes, flags as booleans)')
+                    ->useAttributeAsKey('setting')
+                    ->normalizeKeys(false)
+                    ->scalarPrototype()->end()
+                ->end()
+                ->arrayNode('php_extensions')
+                    ->info('/_check/php: extensions that must be loaded, names as `php -m` prints them')
+                    ->scalarPrototype()->end()
+                ->end()
+                ->booleanNode('heic')
+                    ->info('/_check/php: the upload forms accept HEIC, ImageMagick must decode it')
+                    ->defaultFalse()
+                ->end()
+                ->arrayNode('opcache_ini')
+                    ->info('/_check/opcache: expected opcache settings')
+                    ->useAttributeAsKey('setting')
+                    ->normalizeKeys(false)
+                    ->scalarPrototype()->end()
+                ->end()
+                ->scalarNode('opcache_preload')
+                    ->info("/_check/opcache: preload script relative to the project dir ('/config/preload.php'), '' for none")
+                    ->defaultValue('')
+                ->end()
+                ->scalarNode('messenger_transport')
+                    ->info('/_check/messenger/*: the transport the test messages go through (required with messenger)')
+                    ->defaultNull()
+                ->end()
+                ->arrayNode('test_email')
+                    ->info('/_check/messenger/email and pack:status:test-email (required with messenger)')
+                    ->children()
+                        ->scalarNode('from')->isRequired()->cannotBeEmpty()->end()
+                        ->scalarNode('to')->isRequired()->cannotBeEmpty()->end()
+                    ->end()
+                ->end()
+            ->end();
+    }
+
+    /**
+     * @param array<string, mixed> $config
+     */
+    public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
+    {
+        $container->import(__DIR__ . '/config/services.php');
+
+        // the checks read these (#[Autowire(param: 'status.…')])
+        $parameters = $container->parameters();
+        foreach (['php_ini', 'php_extensions', 'heic', 'opcache_ini', 'opcache_preload'] as $key) {
+            $parameters->set("pack_status.{$key}", $config[$key]);
+        }
+
+        if (self::hasMessenger()) {
+            if ($config['messenger_transport'] === null || !isset($config['test_email'])) {
+                throw new LogicException('Status pack: with messenger installed, config/packages/pack_status.yaml needs messenger_transport and test_email.');
+            }
+
+            $parameters->set('pack_status.messenger_transport', $config['messenger_transport']);
+            $parameters->set('pack_status.test_email', $config['test_email']);
+        }
+    }
+
+    /**
+     * What config/services.php registers the messenger checks with
+     */
+    public static function hasMessenger(): bool
+    {
+        return interface_exists(MessageBusInterface::class)
+            && interface_exists(EntityManagerInterface::class)
+            && interface_exists(MailerInterface::class);
+    }
+}

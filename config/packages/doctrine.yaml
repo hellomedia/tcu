@@ -28,11 +28,6 @@ doctrine:
                 is_bundle: false
                 dir: '%kernel.project_dir%/src/Entity'
                 prefix: 'App\Entity'
-            Status:
-                type: attribute
-                is_bundle: false
-                dir: '%kernel.project_dir%/packs/Status/Entity'
-                prefix: 'Pack\Status\Entity'
             Security:
                 type: attribute
                 is_bundle: false

@@ -2,13 +2,13 @@
 
 namespace Pack\Status\Message;
 
-use App\Message\Interface\LowPriorityMessageInterface;
 use DateTimeImmutable;
 
 /**
- * See TestMessageHandler and MessengerCheckController::checkConsumer()
+ * Written to the queues by the messenger checks (ConsumerCheck, QueueWriteCheck),
+ * with a TransportNamesStamp, so it needs no routing. See TestMessageHandler.
  */
-final class TestMessage implements LowPriorityMessageInterface
+final class TestMessage
 {
     private DateTimeImmutable $createdAt;
     private string $id;

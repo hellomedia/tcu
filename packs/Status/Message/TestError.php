@@ -2,14 +2,10 @@
 
 namespace Pack\Status\Message;
 
-use App\Message\Interface\LowPriorityMessageInterface;
-
 /**
- * See MessengerTestController.php
+ * Fails in its handler on purpose: see MessengerCheckController::checkError().
+ * Dispatched with a TransportNamesStamp (pack_status.messenger_transport), so it needs no routing.
  */
-final class TestError implements LowPriorityMessageInterface
+final class TestError
 {
-    public function __construct(
-    ) {
-    }
 }

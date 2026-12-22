@@ -16,6 +16,5 @@ security_controllers:
     resource: '../packs/Security/Controller/'
     type: attribute
 
-status_controllers:
-    resource: '../packs/Status/Controller/'
-    type: attribute
+status:
+    resource: '../packs/Status/config/routes.php'

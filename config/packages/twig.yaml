@@ -5,7 +5,6 @@ twig:
     paths:
         src/Twig/Component: 'component'
         packs/Security/templates: 'security'
-        packs/Status/templates: 'status'
         admin/templates: 'admin'
 
     form_themes:

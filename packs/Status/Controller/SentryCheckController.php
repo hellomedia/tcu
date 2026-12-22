@@ -2,15 +2,15 @@
 
 namespace Pack\Status\Controller;
 
-use App\Controller\BaseController;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Routing\Attribute\Route;
 
 /**
  * Check Sentry by visiting /_check/sentry
  */
-class SentryCheckController extends BaseController
+class SentryCheckController extends AbstractController
 {
     public function __construct(private LoggerInterface $logger)
     {

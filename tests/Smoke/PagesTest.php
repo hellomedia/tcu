@@ -24,10 +24,10 @@ class PagesTest extends WebTestCase
     ];
 
     /**
-     * - /_check/*: production server health checks (OPcache, php.ini, Sentry, messenger worker), meant to fail elsewhere
+     * - /_check/*: the production server health checks (OPcache, php.ini, Sentry, messenger worker), meant to fail elsewhere
      * - .../autocomplete: EasyAdmin AJAX endpoints, they need query parameters
      */
-    private const string EXCLUDED_PATH_PATTERN = '#^/_check/|/autocomplete$#';
+    private const string EXCLUDED_PATH_PATTERN = '#^/_check/(messenger/consumer|opcache|php|sentry)$|/autocomplete$#';
 
     /**
      * @return iterable<string, array{string, ?string, string}>

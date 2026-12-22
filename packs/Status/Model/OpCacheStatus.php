@@ -9,8 +9,6 @@ namespace Pack\Status\Model;
  */
 class OpCacheStatus
 {
-    public const THOUSAND_SEPARATOR = true;
-
     private $configuration;
     private $status;
     private $d3Scripts = [];
@@ -60,7 +58,7 @@ class OpCacheStatus
                     if ($k === 'start_time' || $k === 'last_restart_time') {
                         $v = ($v ? date(DATE_RFC822, $v) : 'never');
                     }
-                    if (self::THOUSAND_SEPARATOR === true && is_int($v)) {
+                    if (is_int($v)) {
                         $v = number_format($v);
                     }
                     if (is_array($v)) {
@@ -110,6 +108,7 @@ class OpCacheStatus
     public function getScriptStatusRows(): string
     {
         $dirs = [];
+
         foreach ($this->status['scripts'] as $key => $data) {
             $dirs[dirname($key)][basename($key)] = $data;
             $this->_arrayPset($this->d3Scripts, $key, [
@@ -271,7 +270,7 @@ class OpCacheStatus
         return $array;
     }
 
-    private function _formatValue($value): mixed
+    private function _formatValue($value): string
     {
         return number_format($value);
     }

@@ -2,42 +2,32 @@
 
 namespace Pack\Status\Mailer;
 
-use App\Mailer\BaseMailer;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\Mailer\MailerInterface;
 
-class StatusMailer extends BaseMailer
+class StatusMailer
 {
-    public function sendTestEmail(string $recipient, string $subject)
-    {
-        $context = [
-            'content' => $subject,
-        ];
-
-        $email = (new TemplatedEmail())
-            ->subject($subject)
-            ->to($recipient)
-            ->replyTo('support@' . $this->getDomain())
-            ->textTemplate('@status/email/test_email.txt.twig')
-            ->context($context)
-        ;
-
-        $this->send($email);
+    /**
+     * @param array{from: string, to: string} $testEmail
+     */
+    public function __construct(
+        private MailerInterface $mailer,
+        #[Autowire(param: 'pack_status.test_email')]
+        private array $testEmail,
+    ) {
     }
 
-    public function sendTestHtmlEmail(string $recipient, string $subject)
+    public function sendTestEmail(string $recipient, string $subject): void
     {
-        $context = [
-            'content' => $subject,
-        ];
-
         $email = (new TemplatedEmail())
-            ->subject($subject)
+            ->from($this->testEmail['from'])
             ->to($recipient)
-            ->replyTo('support@' . $this->getDomain())
-            ->htmlTemplate('email/test.html.twig')
-            ->context($context)
+            ->subject($subject)
+            ->textTemplate('@PackStatus/email/test_email.txt.twig')
+            ->context(['content' => $subject])
         ;
 
-        $this->send($email);
+        $this->mailer->send($email);
     }
 }

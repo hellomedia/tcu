@@ -1,0 +1,27 @@
+# Expected values of the /_check/* monitoring endpoints, see packs/Status/README.md
+# Every key: bin/console config:dump-reference pack_status
+pack_status:
+    # /_check/php
+    php_ini:
+        short_open_tag: false
+        date.timezone: Europe/Brussels
+        upload_max_filesize: 50M
+        post_max_size: 100M # >= upload_max_filesize
+        memory_limit: 256M # per php process, > post_max_size, does not include opcache memory
+        # https://symfony.com/doc/current/performance.html#configure-the-php-realpath-cache
+        realpath_cache_size: 4M
+        realpath_cache_ttl: 600
+    php_extensions: [ctype, iconv, intl, pdo_pgsql]
+
+    # /_check/opcache
+    # https://symfony.com/doc/current/performance.html#configure-opcache-for-maximum-performance
+    opcache_ini:
+        opcache.memory_consumption: 2048
+        opcache.max_accelerated_files: 150000 # max number of keys (files in cache)
+        opcache.validate_timestamps: false # never update cached files: restart php-fpm on deploy
+
+    # /_check/messenger/* and pack:status:test-email
+    messenger_transport: async_priority_low
+    test_email:
+        from: 'postmaster@%email_domain%'
+        to: 'nicolas.sauveur@gmail.com'
