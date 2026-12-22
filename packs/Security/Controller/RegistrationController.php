@@ -91,12 +91,13 @@ class RegistrationController extends BaseController
             // As opposed to a symfony (form validation) uniqueEntity violation
             try {
                 $entityManager->flush();
-            } catch (UniqueConstraintViolationException $exception) {
+            } catch (UniqueConstraintViolationException) {
                 // should not get here if form validation is set correctly
 
                 $form->get('email')->addError(new FormError($translator->trans('registration.email_already_used', domain: 'security')));
 
-                $logger->error($exception->getMessage());
+                // without the exception message, it contains the email
+                $logger->info('Registration refused by the database: email already used');
 
                 return $this->render('@security/registration/register.html.twig', [
                     'form' => $form,
