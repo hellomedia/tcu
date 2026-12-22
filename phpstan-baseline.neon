@@ -1027,18 +1027,6 @@ parameters:
 			path: src/Service/Ranking/RankingPageParser.php
 
 		-
-			message: '#^Call to function assert\(\) with true will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: src/Service/Sentry.php
-
-		-
-			message: '#^Instanceof between Sentry\\ExceptionDataBag and Sentry\\ExceptionDataBag will always evaluate to true\.$#'
-			identifier: instanceof.alwaysTrue
-			count: 1
-			path: src/Service/Sentry.php
-
-		-
 			message: '#^Method App\\Twig\\Component\\Breadcrumbs\\Breadcrumbs\:\:getBreadcrumbs\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1

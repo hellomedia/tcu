@@ -3,17 +3,19 @@ when@prod: &sentry_prod
         dsn: '%env(SENTRY_DSN)%'
         messenger:
             enabled: true # flushes Sentry messages at the end of each message handling
-            capture_soft_fails: true # captures exceptions marked for retry too
+            capture_soft_fails: false # only the final failure, not every retry (quota)
         options:
             environment: '%kernel.environment%'
             release: '%env(APP_VERSION)%' # your app version
             # Add request headers, cookies, IP address and the authenticated user
             # see https://docs.sentry.io/platforms/php/data-management/data-collected/ for more info
             send_default_pii: true
-            before_send: 'sentry.callback.before_send'
+            before_send: 'App\Service\Sentry'
+            # Don't add Symfony's FatalError: with Monolog, it is the only report of out of memory errors and timeouts
+            # https://docs.sentry.io/platforms/php/guides/symfony/configuration/options/#ignore_exceptions
             ignore_exceptions:
-                - 'Symfony\Component\ErrorHandler\Error\FatalError'
                 - 'Symfony\Component\HttpKernel\Exception\NotFoundHttpException'
+                - 'Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException' # mostly bots
 
         # this hooks into critical paths of the framework (and vendors) to perform
         # automatic instrumentation (there might be some performance penalty)
@@ -50,11 +52,6 @@ when@prod: &sentry_prod
 #    services:
 #        Monolog\Processor\PsrLogMessageProcessor:
 #            tags: { name: monolog.processor, handler: sentry }
-
-services:
-    sentry.callback.before_send:
-        class: 'App\Service\Sentry'
-        factory: [ '@App\Service\Sentry', 'getBeforeSend' ]
 
 ######## DEBUGGING SENTRY #############
 # - Toggle between configs below
