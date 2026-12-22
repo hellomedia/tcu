@@ -11,7 +11,7 @@ framework:
         enabled: false
         path: /_fragment
 
-    # Log php errors in application logs to centralize errors for Sentry
+    # Log php errors in the application logs
     php_errors:
         log: true
 

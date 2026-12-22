@@ -11,11 +11,14 @@ when@prod: &sentry_prod
             # see https://docs.sentry.io/platforms/php/data-management/data-collected/ for more info
             send_default_pii: true
             before_send: 'App\Service\Sentry'
-            # Don't add Symfony's FatalError: with Monolog, it is the only report of out of memory errors and timeouts
             # https://docs.sentry.io/platforms/php/guides/symfony/configuration/options/#ignore_exceptions
             ignore_exceptions:
                 - 'Symfony\Component\HttpKernel\Exception\NotFoundHttpException'
                 - 'Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException' # mostly bots
+                # each anonymous visit to a protected page, before the redirect to the login page
+                - 'Symfony\Component\Security\Core\Exception\AccessDeniedException'
+                # out of memory, timeouts: the SDK already reports them as Sentry\Exception\FatalErrorException
+                - 'Symfony\Component\ErrorHandler\Error\FatalError'
 
         # this hooks into critical paths of the framework (and vendors) to perform
         # automatic instrumentation (there might be some performance penalty)
@@ -23,35 +26,9 @@ when@prod: &sentry_prod
         tracing:
             enabled: false
 
-        # If you are using Monolog, you also need this additional configuration to log the errors correctly:
-        # (includes the next 10 lines)
-        # https://docs.sentry.io/platforms/php/guides/symfony/#monolog-integration
-
-        # Disable symfony error reporting -- Sentry reports monolog errors instead
-        register_error_listener: false
-        register_error_handler: false
-
-    # MonologBundle 4 removed the "sentry" handler type: the handler is a service
-    # (Sentry\Monolog\Handler, defined below) plugged in with "type: service".
-    # https://docs.sentry.io/platforms/php/guides/symfony/#monolog-integration
-    monolog:
-        handlers:
-            sentry:
-                type: service
-                id: Sentry\Monolog\Handler
-
-    services:
-        Sentry\Monolog\Handler:
-            arguments:
-                $hub: '@Sentry\State\HubInterface'
-                $level: !php/enum Monolog\Level::Error
-                $fillExtraContext: true # Enables sending monolog context to Sentry
-
-#    Uncomment these lines to register a log message processor that resolves PSR-3 placeholders
-#    https://docs.sentry.io/platforms/php/guides/symfony/#monolog-integration
-#    services:
-#        Monolog\Processor\PsrLogMessageProcessor:
-#            tags: { name: monolog.processor, handler: sentry }
+        # Errors are reported by Sentry's own handler (the default), not through Monolog: a $logger->error() only
+        # goes to the log files. To report an exception that is caught, call \Sentry\captureException($exception).
+        # https://docs.sentry.io/platforms/php/guides/symfony/usage/
 
 ######## DEBUGGING SENTRY #############
 # - Toggle between configs below
