@@ -28,6 +28,10 @@ ALLOWED_DOMAINS=(
     console.anthropic.com
     statsig.com
     sentry.io
+    # GitHub, in case its address ranges (below) could not be fetched: the ranges themselves, for a
+    # re-run of this script, and the Symfony Flex recipes
+    api.github.com
+    raw.githubusercontent.com
     # package registries (yarn + composer)
     registry.npmjs.org
     registry.yarnpkg.com
@@ -52,7 +56,8 @@ ALLOWED_DOMAINS=(
 
 # GitHub publishes its address ranges; allow git/api/web wholesale
 # (composer dist downloads, gh api). https://api.github.com/meta
-GH_RANGES=$(curl -fsS --connect-timeout 10 https://api.github.com/meta || true)
+# Retried: without the ranges, most of GitHub stays blocked until the next start.
+GH_RANGES=$(curl -fsS --connect-timeout 10 --retry 5 --retry-all-errors --retry-max-time 60 https://api.github.com/meta || true)
 
 RESOLVED=""
 for domain in "${ALLOWED_DOMAINS[@]}"; do
