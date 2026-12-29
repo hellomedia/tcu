@@ -253,12 +253,12 @@
         ]
     },
     "symfony/postmark-mailer": {
-        "version": "7.4",
+        "version": "8.2",
         "recipe": {
             "repo": "github.com/symfony/recipes",
             "branch": "main",
-            "version": "4.4",
-            "ref": "a5924b4e3d78962df013d8434f463c090594ae79"
+            "version": "8.2",
+            "ref": "d063f69f0de34de1cad586e6c53fe5d94954c55d"
         }
     },
     "symfony/property-info": {
