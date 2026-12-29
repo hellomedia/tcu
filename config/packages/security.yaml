@@ -58,6 +58,8 @@ security:
             custom_authenticators:
                 - Pack\Security\LoginFormAuthenticator
             user_checker: Pack\Security\UserChecker
+            # also on every request, not only at login: a locked or disabled account is logged out at once
+            user_checker_on_refresh: true
             logout:
                 path: /logout
             switch_user: { parameter: _hk_masq }
