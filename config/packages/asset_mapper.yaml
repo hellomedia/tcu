@@ -1,4 +1,9 @@
+# yaml-language-server: $schema=../schema.json
 asset_mapper:
     # The paths to make available to the asset mapper.
     paths:
         - assets/
+    # manifest and import map are only read by PHP: out of the public folder
+    metadata_dir: '%kernel.project_dir%/var/assets'
+    # importmap:update skips the versions published less than 7 days ago (hacked releases)
+    minimum_release_age: 604800
