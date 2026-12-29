@@ -4,6 +4,7 @@ namespace Pack\Status\Chart;
 
 use Pack\Chart\BaseChartProvider;
 use Pack\Chart\Enum\ChartColor;
+use Pack\Status\Check\IniValue;
 use Symfony\UX\Chartjs\Model\Chart;
 
 class RealpathCacheChartProvider extends BaseChartProvider
@@ -11,7 +12,7 @@ class RealpathCacheChartProvider extends BaseChartProvider
     public function getRealpathCacheChart(): Chart
     {
         $sizeForHumans = \ini_get('realpath_cache_size');
-        $size = $this->_convertToBytes($sizeForHumans);
+        $size = IniValue::toBytes($sizeForHumans);
         $used = realpath_cache_size();
 
         $free = $size - $used;

@@ -5,6 +5,7 @@ namespace Pack\Status\Check\Database;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use Pack\Status\Check\CheckInterface;
+use Pack\Status\Check\Issue;
 use Throwable;
 
 /**
@@ -47,7 +48,7 @@ final class PostgisCheck implements CheckInterface
                 "SELECT ST_Distance('SRID=4326;POINT(4.35 50.85)'::geography, 'SRID=4326;POINT(4.70 50.88)'::geography)"
             );
         } catch (Throwable $e) {
-            return ["PostGIS does not work, every geography query fails ({$e->getMessage()})"];
+            return [new Issue('PostGIS does not work, every geography query fails', $e)];
         }
 
         return [];

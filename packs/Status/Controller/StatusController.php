@@ -5,6 +5,7 @@ namespace Pack\Status\Controller;
 use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminRoute;
 use Pack\Status\Chart\OpCacheChartProvider;
 use Pack\Status\Chart\RealpathCacheChartProvider;
+use Pack\Status\Cron\CronHealthChecker;
 use Pack\Status\Model\OpCacheStatus;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
@@ -14,6 +15,31 @@ use Symfony\Component\HttpFoundation\Response;
 #[AdminRoute('/status', name: 'status')]
 class StatusController extends AbstractController
 {
+    public function __construct(
+        private ?CronHealthChecker $cronHealthChecker = null, // not registered without cron_jobs
+    ) {
+    }
+
+    #[AdminRoute('/crons', name: 'crons')]
+    public function crons(): Response
+    {
+        $issues = [];
+        $healthy = [];
+
+        foreach ($this->cronHealthChecker?->getJobs() ?? [] as $job) {
+            if ($job['since'] !== null) {
+                $issues[] = $job;
+            } else {
+                $healthy[] = $job;
+            }
+        }
+
+        return $this->render('@PackStatus/crons.html.twig', [
+            'issues' => $issues,
+            'healthy' => $healthy,
+        ]);
+    }
+
     #[AdminRoute('/opcache', name: 'opcache')]
     public function opcache(OpCacheChartProvider $charts): Response
     {

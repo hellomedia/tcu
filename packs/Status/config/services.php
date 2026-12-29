@@ -9,10 +9,12 @@ use Doctrine\DBAL\Connection;
 use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminRoute;
 use Pack\Chart\BaseChartProvider;
 use Pack\Status\Controller\CheckController;
+use Pack\Status\Controller\CronCheckController;
 use Pack\Status\Controller\MessengerCheckController;
 use Pack\Status\Controller\OomCheckController;
 use Pack\Status\Controller\SentryCheckController;
 use Pack\Status\Controller\StatusController;
+use Pack\Status\EventListener\CheckFailedListener;
 use Pack\Status\PackStatusBundle;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 
@@ -31,10 +33,13 @@ return static function (ContainerConfigurator $container): void {
     // implementation, the project's own checks in src/ included
     $services->load('Pack\\Status\\Check\\', "{$root}/Check/*Interface.php");
 
-    // always: php, opcache, sentry, oom
+    // always: php, opcache, sentry, oom, and crons (404 without cron_jobs, whose services
+    // PackStatusBundle registers)
     $load('Check/Php');
     $load('Check/Opcache');
     $services->set(CheckController::class);
+    $services->set(CheckFailedListener::class);
+    $services->set(CronCheckController::class);
     $services->set(SentryCheckController::class);
     $services->set(OomCheckController::class);
 

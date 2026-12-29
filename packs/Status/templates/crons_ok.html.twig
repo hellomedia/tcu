@@ -1,0 +1,11 @@
+{# /_check/crons, 200: passed, or only issues held until the morning #}
+{% extends '@PackStatus/ok.html.twig' %}
+
+{% block details %}
+    {% if held %}
+        <div class="check__details">
+            <p>Held until 08:00:</p>
+            {{ include('@PackStatus/_cron_issues.html.twig', {issues: held}) }}
+        </div>
+    {% endif %}
+{% endblock %}

@@ -14,6 +14,7 @@ return static function (RoutingConfigurator $routes): void {
     $controllers = \dirname(__DIR__) . '/Controller';
 
     $routes->import("{$controllers}/CheckController.php", 'attribute');
+    $routes->import("{$controllers}/CronCheckController.php", 'attribute');
     $routes->import("{$controllers}/SentryCheckController.php", 'attribute');
     $routes->import("{$controllers}/OomCheckController.php", 'attribute');
 

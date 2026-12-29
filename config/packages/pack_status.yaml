@@ -19,6 +19,7 @@ pack_status:
         opcache.memory_consumption: 2048
         opcache.max_accelerated_files: 150000 # max number of keys (files in cache)
         opcache.validate_timestamps: false # never update cached files: restart php-fpm on deploy
+    opcache_min_hit_rate: 80 # default 95, too high for a site with few visitors: the cache takes long to warm up after a deploy
 
     # /_check/messenger/* and pack:status:test-email
     messenger_transport: async_priority_low

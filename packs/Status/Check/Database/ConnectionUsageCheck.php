@@ -5,6 +5,7 @@ namespace Pack\Status\Check\Database;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use Pack\Status\Check\CheckInterface;
+use Pack\Status\Check\Issue;
 use Throwable;
 
 /**
@@ -40,7 +41,7 @@ final class ConnectionUsageCheck implements CheckInterface
                     current_setting('max_connections')::int - current_setting('superuser_reserved_connections')::int AS available"
             );
         } catch (Throwable $e) {
-            return ["cannot read the connection count ({$e->getMessage()})"];
+            return [new Issue('cannot read the connection count', $e)];
         }
 
         if ($row !== false && $row['used'] > self::MAX_USAGE * $row['available']) {

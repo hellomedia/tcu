@@ -4,6 +4,7 @@ namespace Pack\Status\Check\Messenger;
 
 use Doctrine\DBAL\Connection;
 use Pack\Status\Check\CheckInterface;
+use Pack\Status\Check\Issue;
 use Pack\Status\Message\TestMessage;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Messenger\Bridge\Doctrine\Transport\DoctrineTransport;
@@ -66,7 +67,7 @@ final class QueueWriteCheck implements CheckInterface
 
             $this->bus->dispatch(new TestMessage(), [new TransportNamesStamp($transports)]);
         } catch (Throwable $e) {
-            return ["messages cannot be queued, every dispatch fails and its message is LOST ({$e->getMessage()})"];
+            return [new Issue('messages cannot be queued, every dispatch fails and its message is LOST', $e)];
         } finally {
             if ($started) {
                 $this->connection->rollBack();

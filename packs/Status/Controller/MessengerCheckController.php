@@ -10,6 +10,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Messenger\Stamp\TransportNamesStamp;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 /**
  * Manual checks of the queue, to visit by hand (the automated one is
@@ -17,6 +18,7 @@ use Symfony\Component\Routing\Attribute\Route;
  *  - /_check/messenger/email: a queued message sends a real email
  *  - /_check/messenger/error: a queued message fails, is retried, lands in the failed queue
  */
+#[IsGranted('ROLE_MANUAL_CHECKS')]
 class MessengerCheckController extends AbstractController
 {
     /**

@@ -1643,7 +1643,9 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     php_extensions?: list<scalar|Param|null>,
  *     heic?: bool|Param, // /_check/php: the upload forms accept HEIC, ImageMagick must decode it // Default: false
  *     opcache_ini?: array<string, scalar|Param|null>,
+ *     opcache_min_hit_rate?: int|Param, // /_check/opcache: lowest hit rate accepted, in percent (not checked in the first 10 minutes after a restart); lower it for a site with few visitors, 0 to never check it // Default: 95
  *     opcache_preload?: scalar|Param|null, // /_check/opcache: preload script relative to the project dir ('/config/preload.php'), '' for none // Default: ""
+ *     cron_jobs?: array<string, int|Param>,
  *     messenger_transport?: scalar|Param|null, // /_check/messenger/*: the transport the test messages go through (required with messenger) // Default: null
  *     test_email?: array{ // /_check/messenger/email and pack:status:test-email (required with messenger)
  *         from?: scalar|Param|null,

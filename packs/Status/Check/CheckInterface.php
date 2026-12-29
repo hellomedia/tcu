@@ -25,7 +25,8 @@ interface CheckInterface
     public static function getGroup(): string;
 
     /**
-     * @return list<string> the issues found, empty when everything works
+     * @return list<string|Issue> the issues found, empty when everything works. They show on a public page:
+     *                            an Issue keeps the details (exception message, server path...) out of it
      */
     public function run(): array;
 }

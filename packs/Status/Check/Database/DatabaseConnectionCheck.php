@@ -4,6 +4,7 @@ namespace Pack\Status\Check\Database;
 
 use Doctrine\DBAL\Connection;
 use Pack\Status\Check\BlockingCheckInterface;
+use Pack\Status\Check\Issue;
 use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
 use Throwable;
 
@@ -29,7 +30,7 @@ final class DatabaseConnectionCheck implements BlockingCheckInterface
         try {
             $this->connection->fetchOne('SELECT 1');
         } catch (Throwable $e) {
-            return ["cannot query the database ({$e->getMessage()})"];
+            return [new Issue('cannot query the database', $e)];
         }
 
         return [];

@@ -1,0 +1,11 @@
+{# /_check/crons, 500: the jobs in trouble #}
+{% extends '@PackStatus/failing.html.twig' %}
+
+{% block summary %}{{ reported|length }} cron job{{ reported|length > 1 ? 's' }} in trouble{% endblock %}
+
+{% block details %}
+    <div class="check__details">
+        {{ include('@PackStatus/_cron_issues.html.twig', {issues: reported|merge(held)}) }}
+        <p>The errors are in the controlroom, Status &gt; Crons. Once fixed, run the same command by hand to clear this alert.</p>
+    </div>
+{% endblock %}

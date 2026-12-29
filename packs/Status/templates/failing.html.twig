@@ -1,0 +1,27 @@
+{#
+    Failing page of the /_check/* endpoints, 500 (CheckFailedListener); the crons check extends it.
+
+    Public: only the texts of the issues, never their details (Check\Issue). Never the success word of
+    ok.html.twig here, a keyword monitor may look for it.
+#}
+{% extends '@PackStatus/ok.html.twig' %}
+
+{% block icon %}
+    <svg class="check__icon check__icon--failing" viewBox="0 0 48 48" aria-hidden="true">
+        <circle cx="24" cy="24" r="24" fill="#c9302c"/>
+        <path d="M16 16l16 16M32 16l-16 16" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+    </svg>
+{% endblock %}
+
+{% block status %}FAILING{% endblock %}
+{% block status_class %}check__status--failing{% endblock %}
+{% block summary %}{{ check }} check failed{% endblock %}
+
+{% block details %}
+    <div class="check__details">
+        {% for issue in issues %}
+            <p>{{ issue.message }}</p>
+        {% endfor %}
+        <p>The details are in Sentry and in the logs.</p>
+    </div>
+{% endblock %}

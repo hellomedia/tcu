@@ -5,6 +5,7 @@ namespace Pack\Status\Check\Php;
 use Imagick;
 use ImagickException;
 use Pack\Status\Check\CheckInterface;
+use Pack\Status\Check\Issue;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
@@ -57,7 +58,7 @@ final class HeicCheck implements CheckInterface
         try {
             (new Imagick())->readImageBlob(base64_decode(self::SAMPLE));
         } catch (ImagickException $e) {
-            return ["ImageMagick cannot read HEIC images, every HEIC upload is refused ({$e->getMessage()})"];
+            return [new Issue('ImageMagick cannot read HEIC images, every HEIC upload is refused', $e)];
         }
 
         return [];

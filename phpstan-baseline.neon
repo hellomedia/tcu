@@ -391,12 +391,6 @@ parameters:
 			path: packs/Security/UserProvider.php
 
 		-
-			message: '#^Method Pack\\Status\\Controller\\SentryCheckController\:\:checkSentryLogging\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: packs/Status/Controller/SentryCheckController.php
-
-		-
 			message: '#^Method Pack\\Status\\Entity\\TestMessageLog\:\:getId\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1

@@ -2,6 +2,7 @@
 
 namespace Pack\Status;
 
+use Doctrine\DBAL\Connection;
 use Doctrine\ORM\EntityManagerInterface;
 use LogicException;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
@@ -51,9 +52,22 @@ final class PackStatusBundle extends AbstractBundle
                     ->normalizeKeys(false)
                     ->scalarPrototype()->end()
                 ->end()
+                ->integerNode('opcache_min_hit_rate')
+                    ->info('/_check/opcache: lowest hit rate accepted, in percent (not checked in the first 10 minutes after a restart); lower it for a site with few visitors, 0 to never check it')
+                    ->defaultValue(95)
+                    ->min(0)
+                    ->max(100)
+                ->end()
                 ->scalarNode('opcache_preload')
                     ->info("/_check/opcache: preload script relative to the project dir ('/config/preload.php'), '' for none")
                     ->defaultValue('')
+                ->end()
+                ->arrayNode('cron_jobs')
+                    ->info('/_check/crons: the jobs of cron/crontab, command name (not an alias) => hours allowed without a success (its interval plus a margin: 2 for hourly, 26 for daily)')
+                    ->example(['app:stats:refresh' => 26])
+                    ->useAttributeAsKey('command')
+                    ->normalizeKeys(false)
+                    ->integerPrototype()->min(1)->end()
                 ->end()
                 ->scalarNode('messenger_transport')
                     ->info('/_check/messenger/*: the transport the test messages go through (required with messenger)')
@@ -78,12 +92,32 @@ final class PackStatusBundle extends AbstractBundle
      */
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
+        // without it, #[IsGranted] is silently ignored and the manual checks are open to anyone
+        /** @var array<string, class-string> $bundles */
+        $bundles = $builder->getParameter('kernel.bundles');
+
+        if (!isset($bundles['SecurityBundle'])) {
+            throw new LogicException('Status pack: symfony/security-bundle is required, it protects the manual checks (ROLE_MANUAL_CHECKS).');
+        }
+
         $container->import(__DIR__ . '/config/services.php');
 
         // the checks read these (#[Autowire(param: 'status.…')])
         $parameters = $container->parameters();
-        foreach (['php_ini', 'php_extensions', 'heic', 'opcache_ini', 'opcache_preload'] as $key) {
+        foreach (['php_ini', 'php_extensions', 'heic', 'opcache_ini', 'opcache_min_hit_rate', 'opcache_preload'] as $key) {
             $parameters->set("pack_status.{$key}", $config[$key]);
+        }
+
+        // no cron_jobs: nothing registered, /_check/crons answers 404
+        if ($config['cron_jobs'] !== []) {
+            if (!class_exists(Connection::class)) {
+                throw new LogicException('Status pack: cron_jobs needs doctrine/dbal, the runs are recorded in the database.');
+            }
+
+            $parameters->set('pack_status.cron_jobs', $config['cron_jobs']);
+            $container->services()
+                ->defaults()->autowire()->autoconfigure()
+                ->load('Pack\\Status\\Cron\\', __DIR__ . '/Cron/');
         }
 
         if (self::hasMessenger()) {

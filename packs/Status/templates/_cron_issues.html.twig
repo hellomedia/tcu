@@ -1,0 +1,7 @@
+{% for issue in issues %}
+    <p>
+        <code>{{ issue.command }}</code><br>
+        {{ issue.failing ? 'failing' : 'late' }} since {{ issue.since|date('d/m/Y H:i') }},
+        last success: {{ issue.lastSuccessAt ? issue.lastSuccessAt|date('d/m/Y H:i') : 'none recorded' }}
+    </p>
+{% endfor %}

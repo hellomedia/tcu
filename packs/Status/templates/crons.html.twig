@@ -1,0 +1,74 @@
+{% extends '@EasyAdmin/page/content.html.twig' %}
+
+{% block content_title %}Crons{% endblock %}
+
+{% macro when(date) %}{{ date ? date|date('d/m/Y H:i') : 'never recorded' }}{% endmacro %}
+
+{% block main %}
+    <style>
+        .cron-table {
+            margin: 15px 0 30px;
+        }
+        .cron-table__error {
+            max-width: 700px;
+            margin: 8px 0 0;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            font-size: 12px;
+        }
+    </style>
+
+    {% if issues is empty and healthy is empty %}
+        <p>No cron job is watched: list them under <code>cron_jobs</code> in <code>config/packages/pack_status.yaml</code>.</p>
+    {% elseif issues is empty %}
+        <div class="alert alert-success">No failed or late job.</div>
+    {% else %}
+        <h3>In trouble ({{ issues|length }})</h3>
+        <p>Once the cause is fixed, run the same command by hand: a success clears the issue.</p>
+        <table class="table datagrid cron-table">
+            <thead>
+                <tr>
+                    <th></th>
+                    <th>Command</th>
+                    <th>Since</th>
+                    <th>Last run</th>
+                    <th>Last success</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for job in issues %}
+                    <tr>
+                        <td><span class="badge badge-{{ job.failing ? 'danger' : 'warning' }}">{{ job.failing ? 'FAILED' : 'LATE' }}</span></td>
+                        <td>
+                            <code>bin/console {{ job.command }}</code>
+                            <pre class="cron-table__error">{{ job.failing ? job.lastError : 'No success for more than ' ~ job.maxAgeHours ~ ' hours: the cron did not run, or crashed before it could be recorded (memory limit).' }}</pre>
+                        </td>
+                        <td>{{ _self.when(job.since) }}</td>
+                        <td>{{ _self.when(job.lastRunAt) }}</td>
+                        <td>{{ _self.when(job.lastSuccessAt) }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+
+    {% if healthy is not empty %}
+        <h3>Healthy ({{ healthy|length }})</h3>
+        <table class="table datagrid cron-table">
+            <thead>
+                <tr>
+                    <th>Command</th>
+                    <th>Last success</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for job in healthy %}
+                    <tr>
+                        <td><code>bin/console {{ job.command }}</code></td>
+                        <td>{{ job.lastSuccessAt ? _self.when(job.lastSuccessAt) : 'waiting for its first run' }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+{% endblock %}

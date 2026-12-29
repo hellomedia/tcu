@@ -7,7 +7,8 @@
     so the page cannot fail for a reason unrelated to the check itself.
 
     Checks that only queue something (the messenger email/error tests)
-    extend it: status, summary and details blocks.
+    extend it: status, summary and details blocks. failing.html.twig also
+    replaces icon and status_class.
 #}
 <!doctype html>
 <html lang="en">
@@ -94,6 +95,14 @@
             letter-spacing: .04em;
         }
 
+        .check__status--failing {
+            color: #c9302c;
+        }
+
+        .check__icon--failing {
+            box-shadow: 0 0 0 12px rgba(201, 48, 44, .15);
+        }
+
         .check__name {
             margin: 4px 0 20px;
             font-size: 18px;
@@ -120,6 +129,11 @@
             font-size: 13px;
         }
 
+        .check__info {
+            margin: 0 0 20px;
+            font-size: 14px;
+        }
+
         .check__meta {
             margin: 0;
             color: var(--text-light);
@@ -130,13 +144,19 @@
 </head>
 <body>
     <main class="check">
+        {% block icon %}
         <svg class="check__icon" viewBox="0 0 48 48" aria-hidden="true">
             <circle cx="24" cy="24" r="24" fill="#2e9e5b"/>
             <path d="M14 25l7 7 13-14" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
-        <h1 class="check__status">{% block status %}OK{% endblock %}</h1>
+        {% endblock %}
+        <h1 class="check__status {% block status_class %}{% endblock %}">{% block status %}OK{% endblock %}</h1>
         <p class="check__name">{% block summary %}{{ check }} check passed{% endblock %}</p>
         {% block details %}{% endblock %}
+        {# InfoCheckInterface: also on the failing page #}
+        {% for info in infos|default([]) %}
+            <p class="check__info">{{ info }}</p>
+        {% endfor %}
         <p class="check__meta">
             {{ app.request.host }}<br>
             {{ 'now'|date('d/m/Y H:i:s') }}

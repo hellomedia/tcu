@@ -22,20 +22,12 @@ final class IniValue
         return \is_bool($value) ? ($value ? '1' : '0') : (string) $value;
     }
 
+    /**
+     * "50M" => 52428800, parsed by php itself
+     */
     public static function toBytes(string $size): int
     {
-        if (preg_match('/^\s*(-?\d+)\s*([kmg])?\s*$/i', $size, $matches) !== 1) {
-            return 0;
-        }
-
-        $multiplier = match (strtolower($matches[2] ?? '')) {
-            'k' => 1024,
-            'm' => 1024 ** 2,
-            'g' => 1024 ** 3,
-            default => 1,
-        };
-
-        return (int) $matches[1] * $multiplier;
+        return ini_parse_quantity($size);
     }
 
     private static function normalize(string $value): string
