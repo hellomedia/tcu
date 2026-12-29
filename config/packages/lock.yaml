@@ -1,2 +1,1 @@
-framework:
-    lock: '%env(LOCK_DSN)%'
+lock: '%env(LOCK_DSN)%'

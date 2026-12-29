@@ -1,11 +1,9 @@
-framework:
-    mailer:
-        dsn: '%env(MAILER_DSN)%'
+mailer:
+    dsn: '%env(MAILER_DSN)%'
 
 # NB: Unnecessary if we use Postmark's sandbox,
 # which makes emails available in the postmark UI without delivering them
 when@dev:
-    framework:
-        mailer:
-            envelope:
-                recipients: ['%env(DEV_EMAIL)%']
+    mailer:
+        envelope:
+            recipients: ['%env(DEV_EMAIL)%']

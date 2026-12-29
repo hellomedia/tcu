@@ -29,11 +29,6 @@ framework:
         cookie_secure: true
         cookie_samesite: lax # 'lax' for app. See comments in admin/config/packages/framework.yaml
 
-    validation:
-        enabled:              true
-        enable_attributes:    true
-        translation_domain:   validators
-
 # Show custom error pages in prod
 when@prod:
     framework:
