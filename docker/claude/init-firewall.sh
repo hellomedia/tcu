@@ -14,6 +14,8 @@
 # if an allowed service rotates IPs mid-session and requests start failing,
 # refresh with:   sudo /usr/local/bin/init-firewall.sh
 #
+# Same file in every project, except PROJECT_DOMAINS: see the shared recipe claude-firewall.md.
+#
 # To allow a new domain: add it below, then `docker compose build claude-code`
 # (the script is baked into the image; the repo copy is only the source).
 # Bare domains cover their www. twin automatically (and vice versa) —
@@ -21,7 +23,8 @@
 # Add domains deliberately — every entry is a potential exfiltration path.
 set -euo pipefail
 
-ALLOWED_DOMAINS=(
+# Common to all projects: change it in the shared recipe too
+COMMON_DOMAINS=(
     # Claude Code itself: API, login, telemetry
     api.anthropic.com
     claude.ai
@@ -32,20 +35,35 @@ ALLOWED_DOMAINS=(
     # re-run of this script, and the Symfony Flex recipes
     api.github.com
     raw.githubusercontent.com
+    # composer: package zips (api.github.com redirects there), not in GitHub's published ranges
+    codeload.github.com
     # package registries (yarn + composer)
     registry.npmjs.org
     registry.yarnpkg.com
     repo.packagist.org
     packagist.org
+    # AssetMapper's importmap:require: version lookup, then file download
+    data.jsdelivr.com
+    cdn.jsdelivr.net
     # official docs the agent consults while working
     symfony.com
     docs.claude.com
     postgresql.org
     wiki.postgresql.org
     doctrine-project.org
-    # tcu
+)
+
+# Listed above, but their CDN changes address all the time: the addresses allowed at startup are also
+# written to /etc/hosts, so that later lookups can't return a blocked one.
+PINNED_DOMAINS=(
+    repo.packagist.org
+    packagist.org
+)
+
+# This project only
+PROJECT_DOMAINS=(
     tcuniversite.be
-    # tennis
+    # rankings
     mon-classement-tennis.be
     tennis.tppwb.be
     # other
@@ -60,7 +78,7 @@ ALLOWED_DOMAINS=(
 GH_RANGES=$(curl -fsS --connect-timeout 10 --retry 5 --retry-all-errors --retry-max-time 60 https://api.github.com/meta || true)
 
 RESOLVED=""
-for domain in "${ALLOWED_DOMAINS[@]}"; do
+for domain in "${COMMON_DOMAINS[@]}" "${PROJECT_DOMAINS[@]}"; do
     # each entry covers its www./bare twin automatically — sites answer
     # on both names and their DNS may differ. Only two-label entries get
     # a www. twin (api.anthropic.com stays exactly api.anthropic.com).
@@ -80,6 +98,17 @@ for domain in "${ALLOWED_DOMAINS[@]}"; do
         echo "init-firewall: WARNING — could not resolve $domain (nor its www twin)" >&2
     fi
     RESOLVED="$RESOLVED $ips"
+done
+
+# Pin PINNED_DOMAINS. dig ignores /etc/hosts, so a re-run refreshes them. No sed -i: docker
+# bind-mounts this file, it can be rewritten but not replaced.
+HOSTS=$(grep -v '# init-firewall$' /etc/hosts || true)
+echo "$HOSTS" > /etc/hosts
+for domain in "${PINNED_DOMAINS[@]}"; do
+    for ip in $(dig +short A "$domain" | grep -E '^[0-9.]+$' || true); do
+        RESOLVED="$RESOLVED $ip"
+        echo "$ip $domain # init-firewall" >> /etc/hosts
+    done
 done
 
 # --- Build the allowlist set -----------------------------------------------
