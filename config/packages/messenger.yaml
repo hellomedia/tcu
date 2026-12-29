@@ -1,3 +1,4 @@
+# yaml-language-server: $schema=../schema.json
 # https://symfony.com/doc/current/messenger.html
 #
 # Emails and other messages go through Doctrine queues (table messenger_messages),
