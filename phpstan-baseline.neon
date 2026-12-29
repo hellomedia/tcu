@@ -37,18 +37,6 @@ parameters:
 			path: admin/src/Controller/InterfacMatchCrudController.php
 
 		-
-			message: '#^Method Admin\\Controller\\InterfacMatchCrudController\:\:createEditFormBuilder\(\) return type with generic interface Symfony\\Component\\Form\\FormBuilderInterface does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: admin/src/Controller/InterfacMatchCrudController.php
-
-		-
-			message: '#^Method Admin\\Controller\\InterfacMatchCrudController\:\:createNewFormBuilder\(\) return type with generic interface Symfony\\Component\\Form\\FormBuilderInterface does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: admin/src/Controller/InterfacMatchCrudController.php
-
-		-
 			message: '#^Call to function assert\(\) with true will always evaluate to true\.$#'
 			identifier: function.alreadyNarrowedType
 			count: 1
@@ -104,12 +92,6 @@ parameters:
 
 		-
 			message: '#^Class Admin\\Controller\\RegistrationCrudController extends generic class EasyCorp\\Bundle\\EasyAdminBundle\\Controller\\AbstractCrudController but does not specify its types\: TEntity$#'
-			identifier: missingType.generics
-			count: 1
-			path: admin/src/Controller/RegistrationCrudController.php
-
-		-
-			message: '#^Method Admin\\Controller\\RegistrationCrudController\:\:changeStatus\(\) has parameter \$context with generic class EasyCorp\\Bundle\\EasyAdminBundle\\Context\\AdminContext but does not specify its types\: TEntity$#'
 			identifier: missingType.generics
 			count: 1
 			path: admin/src/Controller/RegistrationCrudController.php

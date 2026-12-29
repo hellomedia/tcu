@@ -11,6 +11,7 @@ pg_upgrade_utility.log
 /.env.local.php
 /.env.*.local
 /config/secrets/prod/prod.decrypt.private.php
+/config/schema.json
 /public/bundles/
 /var/
 /vendor/

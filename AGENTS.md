@@ -1,7 +1,7 @@
 # AGENTS.md
 
 TCU: website and admin of a university tennis club (interfac matches, practices, players' availabilities).
-Symfony 8.1, PHP 8.5, PostgreSQL. UI texts are in French.
+Symfony 8.2, PHP 8.5, PostgreSQL. UI texts are in French.
 
 ## Stack and layout
 
