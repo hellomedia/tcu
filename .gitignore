@@ -44,3 +44,7 @@ phpstan.neon
 /phpunit.xml
 /.phpunit.cache/
 ###< phpunit/phpunit ###
+
+# Claude Code: only the project's shared settings are committed
+/.claude/*
+!/.claude/settings.json

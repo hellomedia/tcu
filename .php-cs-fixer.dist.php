@@ -2,7 +2,10 @@
 
 $finder = (new PhpCsFixer\Finder())
     ->in(__DIR__)
-    ->exclude('var')
+    ->exclude([
+        'var',
+        'tools/composer-audit', // shared script, kept identical in every project
+    ])
     ->notPath([
         'config/bundles.php',
         'config/reference.php',
