@@ -58,6 +58,7 @@ COMMON_DOMAINS=(
 PINNED_DOMAINS=(
     repo.packagist.org
     packagist.org
+    codeload.github.com
 )
 
 # This project only
@@ -66,16 +67,38 @@ PROJECT_DOMAINS=(
     # rankings
     mon-classement-tennis.be
     tennis.tppwb.be
-    # other
-    google.be
 )
 
 # --- Gather IPs first (needs network, so before any DROP rule) -------------
 
 # GitHub publishes its address ranges; allow git/api/web wholesale
 # (composer dist downloads, gh api). https://api.github.com/meta
-# Retried: without the ranges, most of GitHub stays blocked until the next start.
-GH_RANGES=$(curl -fsS --connect-timeout 10 --retry 5 --retry-all-errors --retry-max-time 60 https://api.github.com/meta || true)
+# Retried: without the ranges, most of GitHub stays blocked until the next start. Except on a 403 or 429:
+# GitHub allows 60 anonymous requests per hour and IP address, trying again before the reset is useless.
+# https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api
+GH_RANGES=""
+GH_HEADERS=$(mktemp)
+GH_BODY=$(mktemp)
+for delay in 1 2 4 8 0; do
+    status=$(curl -sS --connect-timeout 10 --max-time 20 -D "$GH_HEADERS" -o "$GH_BODY" -w '%{http_code}' https://api.github.com/meta || true)
+    if [ "$status" = 200 ]; then
+        GH_RANGES=$(cat "$GH_BODY")
+        break
+    fi
+    if [ "$status" = 403 ] || [ "$status" = 429 ]; then
+        reset=$(tr -d '\r' < "$GH_HEADERS" | awk 'tolower($1) == "x-ratelimit-reset:" {print $2}')
+        if [ -n "$reset" ]; then
+            wait_minutes=$(( (reset - $(date +%s)) / 60 + 1 ))
+            echo "init-firewall: GitHub's limit of requests per hour is reached, it resets in $wait_minutes min. Starting without its IP ranges." >&2
+        else
+            echo "init-firewall: GitHub refused the request ($status). Starting without its IP ranges." >&2
+        fi
+        break
+    fi
+    echo "init-firewall: GitHub IP ranges not received (HTTP $status)" >&2
+    sleep "$delay"
+done
+rm -f "$GH_HEADERS" "$GH_BODY"
 
 RESOLVED=""
 for domain in "${COMMON_DOMAINS[@]}" "${PROJECT_DOMAINS[@]}"; do
